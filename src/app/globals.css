@@ -1,14 +1,21 @@
 @import "tailwindcss";
 
+/*
+ * Monochrome: one ground, one ink, black blocks for emphasis.
+ * Colour appears only on errors.
+ */
 :root {
-  --background: #f6f5f2;
-  --surface: #ffffff;
-  --foreground: #1c1b19;
-  --muted: #6f6b64;
-  --line: #e4e1da;
-  --accent: #2f4a3a;
+  --background: #f4f4f4; /* page ground */
+  --surface: #ffffff; /* cards and white blocks */
+  --foreground: #121212; /* ink, outlines, black blocks */
+  --muted: #6a6a6a; /* secondary text, 5.3:1 on white */
+  --line: #121212; /* thin outlines are full ink, as in the inspiration */
+  --soft: #ececec; /* photo wells */
+  --night: #121212; /* black blocks */
+  --night-muted: #9a9a9a; /* secondary text on black, 6.9:1 */
+  --accent: #121212;
   --accent-foreground: #ffffff;
-  --danger: #b4382c;
+  --danger: #b42318;
 }
 
 @theme inline {
@@ -17,26 +24,54 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-night: var(--night);
+  --color-night-muted: var(--night-muted);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-danger: var(--danger);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter-tight);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-feature-settings: "ss01", "cv11";
 }
 
-/* Checkerboard behind transparent cutouts */
+/* Big, tight, lowercase headings. */
+.display {
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 0.88;
+  text-transform: lowercase;
+  text-wrap: balance;
+}
+
+/* Section labels in brackets, e.g. "(products)". */
+.label-paren {
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+
+/* Checkerboard behind transparent cutouts (editor only). A hard-edged pattern, not a colour fade. taste-skill-ignore */
 .checkerboard {
   background-color: #fff;
   background-image:
-    linear-gradient(45deg, #eeece7 25%, transparent 25%),
-    linear-gradient(-45deg, #eeece7 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #eeece7 75%),
-    linear-gradient(-45deg, transparent 75%, #eeece7 75%);
+    linear-gradient(45deg, #ececec 25%, transparent 25%), /* taste-skill-ignore */
+    linear-gradient(-45deg, #ececec 25%, transparent 25%), /* taste-skill-ignore */
+    linear-gradient(45deg, transparent 75%, #ececec 75%), /* taste-skill-ignore */
+    linear-gradient(-45deg, transparent 75%, #ececec 75%); /* taste-skill-ignore */
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

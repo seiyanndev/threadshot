@@ -248,11 +248,11 @@ export function TouchUpEditor({
   /* ------------------------------ view ------------------------------ */
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-surface" role="dialog" aria-label="Touch up cutout">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-4 py-2.5">
-        <p className="font-semibold">Touch up</p>
+    <div className="fixed inset-0 z-50 flex flex-col bg-background" role="dialog" aria-label="Touch up cutout">
+      <div className="m-2 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[22px] bg-night px-4 py-3 text-white sm:m-3 sm:px-5">
+        <p className="display text-[1.7rem] leading-none">touch up</p>
 
-        <div className="flex rounded-md border border-line p-0.5" role="radiogroup" aria-label="Brush">
+        <div className="flex rounded-full border border-white/40 p-1" role="radiogroup" aria-label="Brush">
           {(["erase", "restore"] as const).map((m) => (
             <button
               key={m}
@@ -261,24 +261,24 @@ export function TouchUpEditor({
               aria-checked={mode === m}
               onClick={() => setMode(m)}
               className={cn(
-                "rounded px-3 py-1 text-sm font-medium",
-                mode === m ? "bg-accent text-accent-foreground" : "text-muted hover:text-foreground",
+                "h-8 rounded-full px-4 text-sm transition-colors",
+                mode === m ? "bg-white text-foreground" : "text-night-muted hover:text-white",
               )}
             >
-              {m === "erase" ? "Erase (E)" : "Restore (R)"}
+              {m === "erase" ? "erase (E)" : "restore (R)"}
             </button>
           ))}
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-muted">
-          Size
+        <label className="flex items-center gap-2 text-sm text-night-muted">
+          size
           <input
             type="range"
             min={6}
             max={200}
             value={brush}
             onChange={(e) => setBrush(Number(e.target.value))}
-            className="w-28 accent-[var(--accent)]"
+            className="w-28 accent-white"
           />
         </label>
 
@@ -289,45 +289,45 @@ export function TouchUpEditor({
               type="button"
               onClick={() => setZoom(z)}
               className={cn(
-                "rounded px-2 py-1",
-                zoom === z ? "bg-black/10 font-medium" : "text-muted hover:text-foreground",
+                "h-8 rounded-full px-3 transition-colors",
+                zoom === z ? "bg-white text-foreground" : "text-night-muted hover:text-white",
               )}
             >
-              {z === 1 ? "Fit" : `${z}×`}
+              {z === 1 ? "fit" : `${z}×`}
             </button>
           ))}
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-muted">
-          <input type="checkbox" checked={showPhoto} onChange={(e) => setShowPhoto(e.target.checked)} />
-          Show photo behind
+        <label className="flex items-center gap-2 text-sm text-night-muted">
+          <input type="checkbox" className="accent-white" checked={showPhoto} onChange={(e) => setShowPhoto(e.target.checked)} />
+          show photo behind
         </label>
 
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={undo} disabled={undoCount === 0}>
-            Undo
+          <Button variant="inverse-outline" size="sm" onClick={undo} disabled={undoCount === 0}>
+            undo
           </Button>
-          <Button variant="ghost" size="sm" onClick={resetAll} disabled={!dirty}>
-            Reset
+          <Button variant="inverse-outline" size="sm" onClick={resetAll} disabled={!dirty}>
+            reset
           </Button>
-          <Button variant="secondary" size="sm" onClick={close} disabled={saving}>
-            Cancel
+          <Button variant="inverse-outline" size="sm" onClick={close} disabled={saving}>
+            cancel
           </Button>
-          <Button size="sm" onClick={save} disabled={!loaded || !dirty || saving}>
-            {saving ? "Saving…" : "Save"}
+          <Button variant="inverse" size="sm" onClick={save} disabled={!loaded || !dirty || saving}>
+            {saving ? "saving…" : "save"}
           </Button>
         </div>
       </div>
 
-      {saveError ? <p className="bg-danger/10 px-4 py-2 text-sm text-danger">{saveError}</p> : null}
+      {saveError ? <p className="mx-2 rounded-2xl bg-surface px-4 py-3 text-[15px] text-danger sm:mx-3">{saveError}</p> : null}
 
-      <div ref={areaRef} className="relative flex-1 overflow-auto bg-background">
+      <div ref={areaRef} className="relative flex-1 overflow-auto">
         {loadError ? (
           <p className="p-6 text-sm text-danger">{loadError}</p>
         ) : (
           <div className="flex min-h-full min-w-full items-center justify-center p-4" style={{ width: "max-content" }}>
             <div
-              className="checkerboard relative shadow-sm"
+              className="checkerboard relative"
               style={{ width: W * scale || undefined, height: H * scale || undefined }}
             >
               {showPhoto ? (
@@ -356,7 +356,7 @@ export function TouchUpEditor({
         )}
       </div>
 
-      <p className="border-t border-line px-4 py-2 text-xs text-muted">
+      <p className="px-4 pb-3 text-sm text-muted sm:px-6">
         Erase leftover wall or hooks; Restore paints parts of the garment back in. Zoom in for detail.
         Shortcuts: E / R switch brush, [ and ] change size, Ctrl+Z undo.
       </p>

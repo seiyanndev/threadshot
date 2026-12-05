@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
-import { Button, Field, Input } from "@/components/ui";
+import { Button, Field, Input, Paren } from "@/components/ui";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const router = useRouter();
@@ -38,10 +38,13 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {mode === "sign-up" ? "Create your account" : "Sign in"}
-      </h1>
+    <form onSubmit={onSubmit} className="flex flex-col gap-5">
+      <div className="mb-3">
+        <Paren>{mode === "sign-up" ? "new account" : "sign in"}</Paren>
+        <h1 className="display mt-3 text-[3.25rem] sm:text-6xl">
+          {mode === "sign-up" ? "make an account" : "welcome back"}
+        </h1>
+      </div>
 
       {mode === "sign-up" ? (
         <Field label="Name" htmlFor="name">
@@ -73,10 +76,10 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       ) : null}
 
       <Button type="submit" disabled={pending} className="mt-2">
-        {pending ? "Please wait…" : mode === "sign-up" ? "Create account" : "Sign in"}
+        {pending ? "please wait…" : mode === "sign-up" ? "create account" : "sign in"}
       </Button>
 
-      <p className="text-sm text-muted">
+      <p className="text-[15px] text-muted">
         {mode === "sign-up" ? (
           <>
             Already have an account?{" "}

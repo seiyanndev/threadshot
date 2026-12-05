@@ -16,7 +16,7 @@ export function DeleteProductButton({ productId }: { productId: string }) {
         startTransition(() => deleteProductAction(productId));
       }}
     >
-      {pending ? "Deleting…" : "Delete product"}
+      {pending ? "deleting…" : "delete product"}
     </Button>
   );
 }

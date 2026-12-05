@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { listProducts } from "@/lib/data/products";
 import { fileUrl } from "@/lib/image/dto";
-import { Card, Skeleton } from "@/components/ui";
+import { cn, NightBlock, Paren, Skeleton } from "@/components/ui";
+import { HoodieOnHanger } from "@/components/drawings";
+import { ZoomImage } from "@/components/zoom-image";
 import { CATEGORY_LABELS } from "./labels";
 import { NewProductForm } from "./new-product-form";
 
@@ -12,25 +14,22 @@ export const metadata: Metadata = { title: "Products" };
 
 export default function ProductsPage() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-      <section>
-        <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
-        <p className="mt-1 text-sm text-muted">
-          Each product holds its raw photos and the clean cutouts made from them.
-        </p>
-        <div className="mt-6">
+    <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <section className="min-h-[560px] rounded-[28px] bg-surface p-5 sm:p-10">
+        <Paren>products</Paren>
+        <h1 className="display mt-3 text-[clamp(3rem,7vw,6.5rem)]">your pieces</h1>
+        <div className="mt-10">
           <Suspense fallback={<ProductGridSkeleton />}>
             <ProductGrid />
           </Suspense>
         </div>
       </section>
 
-      <aside className="lg:pt-1">
-        <Card className="p-5">
-          <h2 className="mb-4 font-semibold">New product</h2>
-          <NewProductForm />
-        </Card>
-      </aside>
+      <NightBlock className="p-6 sm:p-10 lg:sticky lg:top-4">
+        <Paren tone="dark">new product</Paren>
+        <h2 className="display mt-3 mb-8 text-5xl">add a new piece</h2>
+        <NewProductForm />
+      </NightBlock>
     </div>
   );
 }
@@ -41,44 +40,60 @@ async function ProductGrid() {
 
   if (products.length === 0) {
     return (
-      <Card className="flex flex-col items-start gap-2 border-dashed p-8">
-        <p className="font-medium">No products yet</p>
-        <p className="max-w-md text-sm text-muted">
-          Create your first product on the right, then drop in your hanging shots. Front, back and
-          a close-up of the print or logo work best.
-        </p>
-      </Card>
+      <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-10">
+        <HoodieOnHanger className="w-40 shrink-0 text-foreground" />
+        <div>
+          <h2 className="display text-4xl">nothing here yet</h2>
+          <p className="mt-4 max-w-md text-[15px] leading-relaxed">
+            Add your first piece with the form, then drop in its hanging shots. Front, back and a
+            close-up of the print or logo work best.
+          </p>
+        </div>
+      </div>
     );
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-3">
       {products.map((p) => (
         <li key={p.id}>
           <Link
             href={`/products/${p.id}`}
-            className="group block overflow-hidden rounded-lg border border-line bg-surface transition-shadow hover:shadow-md"
+            className={cn(
+              "group flex h-full flex-col rounded-[22px] border border-line bg-surface p-2 transition-colors duration-300",
+              "hover:bg-foreground hover:text-white focus-visible:bg-foreground focus-visible:text-white",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:scale-[0.99]",
+            )}
           >
-            <div className="checkerboard aspect-square">
+            <div className="aspect-[4/5] overflow-hidden rounded-[16px] bg-soft">
               {p.thumbnailKey ? (
-                // eslint-disable-next-line @next/next/no-img-element -- private, auth-checked file route
-                <img
-                  src={fileUrl(p.thumbnailKey)}
-                  alt=""
-                  className="size-full object-contain p-3 transition-transform group-hover:scale-[1.02]"
-                />
+                <ZoomImage src={fileUrl(p.thumbnailKey)} alt="" className="p-4" />
               ) : (
-                <div className="flex size-full items-center justify-center text-sm text-muted">
-                  No photos yet
+                <div className="flex size-full flex-col items-center justify-center gap-3 text-[15px] text-muted">
+                  <HoodieOnHanger
+                    className="w-24 text-muted transition-transform duration-500 ease-out group-hover:scale-110"
+                    fill="var(--soft)"
+                  />
+                  no photos yet
                 </div>
               )}
             </div>
-            <div className="border-t border-line p-3">
-              <p className="truncate font-medium">{p.name}</p>
-              <p className="mt-0.5 text-xs text-muted">
-                {CATEGORY_LABELS[p.category]}
-                {p.color ? ` · ${p.color}` : ""} · {p.readyCount}/{p.imageCount} ready
-              </p>
+            <div className="flex flex-1 items-end justify-between gap-4 px-2 pt-4 pb-2">
+              <div className="min-w-0">
+                <p className="display pb-1 text-[1.75rem]">{p.name}</p>
+                <p className="mt-2 text-[15px] text-muted transition-colors group-hover:text-night-muted group-focus-visible:text-night-muted">
+                  {CATEGORY_LABELS[p.category].toLowerCase()}
+                  {p.color ? `, ${p.color.toLowerCase()}` : ""}
+                  <br />
+                  {readyLabel(p.readyCount, p.imageCount)}
+                </p>
+              </div>
+              <span
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-white transition-[background-color,color,transform] duration-300 group-hover:-rotate-45 group-hover:bg-white group-hover:text-foreground group-focus-visible:-rotate-45 group-focus-visible:bg-white group-focus-visible:text-foreground"
+                aria-hidden
+              >
+                →
+              </span>
             </div>
           </Link>
         </li>
@@ -87,9 +102,15 @@ async function ProductGrid() {
   );
 }
 
+function readyLabel(ready: number, total: number) {
+  if (total === 0) return "no photos yet";
+  if (ready === total) return `${total} cutout${total === 1 ? "" : "s"} ready`;
+  return `${ready} of ${total} ready`;
+}
+
 function ProductGridSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: 3 }, (_, i) => (
         <Skeleton key={i} className="aspect-[4/5]" />
       ))}

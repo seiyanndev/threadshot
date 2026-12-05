@@ -4,26 +4,40 @@ export function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+/* ------------------------------ buttons ------------------------------ */
+
+type ButtonVariant =
+  | "primary" // black pill
+  | "secondary" // outlined pill
+  | "ghost" // text only
+  | "danger" // outlined, red text
+  | "inverse" // white pill, for black blocks
+  | "inverse-outline"; // white outline, for black blocks
 type ButtonSize = "sm" | "md";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-accent-foreground hover:bg-accent/90",
-  secondary: "border border-line bg-surface text-foreground hover:bg-background",
-  ghost: "text-muted hover:bg-black/5 hover:text-foreground",
-  danger: "text-danger hover:bg-danger/10",
+  primary: "bg-foreground text-white hover:bg-black/80 focus-visible:outline-foreground",
+  secondary:
+    "border border-line bg-surface text-foreground hover:bg-foreground hover:text-white focus-visible:outline-foreground",
+  ghost: "text-muted hover:bg-black/5 hover:text-foreground focus-visible:outline-foreground",
+  danger:
+    "border border-danger/60 text-danger hover:bg-danger hover:text-white focus-visible:outline-danger",
+  inverse: "bg-white text-foreground hover:bg-white/85 focus-visible:outline-white",
+  "inverse-outline":
+    "border border-white/80 text-white hover:bg-white hover:text-foreground focus-visible:outline-white",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-sm",
-  md: "h-10 px-4 text-sm",
+  sm: "h-9 px-4 text-sm",
+  md: "h-12 px-6 text-[15px]",
 };
 
 export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize = "md") {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors",
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-    "disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium",
+    "transition-[background-color,color,transform] duration-150 active:scale-[0.97]",
+    "focus-visible:outline-2 focus-visible:outline-offset-2",
+    "disabled:pointer-events-none disabled:opacity-40",
     variants[variant],
     sizes[size],
   );
@@ -39,59 +53,142 @@ export function Button({
   return <button type={type} className={cn(buttonClass(variant, size), className)} {...props} />;
 }
 
-const fieldClass =
-  "h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-foreground " +
-  "placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
-
-export function Input({ className, ...props }: ComponentProps<"input">) {
-  return <input className={cn(fieldClass, className)} {...props} />;
+/** Round arrow button, like the ← → controls in the inspiration. */
+export function RoundButton({
+  className,
+  tone = "dark",
+  ...props
+}: ComponentProps<"button"> & { tone?: "dark" | "light" }) {
+  return (
+    <button
+      type="button"
+      className={cn(
+        "inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95",
+        "focus-visible:outline-2 focus-visible:outline-offset-2",
+        tone === "dark"
+          ? "bg-foreground text-white hover:bg-black/80 focus-visible:outline-foreground"
+          : "bg-white text-foreground hover:bg-white/85 focus-visible:outline-white",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
-export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(fieldClass, "pr-8", className)} {...props} />;
+/* ------------------------------ fields ------------------------------ */
+
+type Tone = "light" | "dark";
+
+function fieldClass(tone: Tone) {
+  return cn(
+    "h-12 w-full rounded-2xl border px-4 text-[15px] transition-colors focus:outline-none",
+    tone === "light"
+      ? "border-line bg-surface text-foreground placeholder:text-muted focus:ring-2 focus:ring-foreground/15"
+      : "border-white/70 bg-transparent text-white placeholder:text-night-muted focus:border-white focus:ring-2 focus:ring-white/20",
+  );
+}
+
+export function Input({ className, tone = "light", ...props }: ComponentProps<"input"> & { tone?: Tone }) {
+  return <input className={cn(fieldClass(tone), className)} {...props} />;
+}
+
+export function Select({
+  className,
+  tone = "light",
+  compact = false,
+  ...props
+}: ComponentProps<"select"> & { tone?: Tone; compact?: boolean }) {
+  return (
+    <select
+      className={cn(
+        compact
+          ? fieldClass(tone)
+              .replace("h-12", "h-9")
+              .replace("w-full", "w-auto")
+              .replace("rounded-2xl", "rounded-full")
+              .replace("text-[15px]", "text-sm")
+          : fieldClass(tone),
+        "appearance-none bg-[length:12px] bg-[right_1rem_center] bg-no-repeat pr-10",
+        className,
+      )}
+      style={{
+        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='${tone === "light" ? "%23121212" : "%23ffffff"}' stroke-width='1.5'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E")`,
+      }}
+      {...props}
+    />
+  );
 }
 
 export function Label({ className, ...props }: ComponentProps<"label">) {
-  return <label className={cn("text-sm font-medium text-foreground", className)} {...props} />;
+  return <label className={cn("text-sm font-medium", className)} {...props} />;
 }
 
 export function Field({
   label,
   htmlFor,
   hint,
+  tone = "light",
   children,
 }: {
   label: string;
   htmlFor: string;
   hint?: string;
+  tone?: Tone;
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={htmlFor}>{label}</Label>
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={htmlFor} className={tone === "dark" ? "text-white" : undefined}>
+        {label}
+      </Label>
       {children}
-      {hint ? <p className="text-xs text-muted">{hint}</p> : null}
+      {hint ? <p className={cn("text-sm", tone === "dark" ? "text-night-muted" : "text-muted")}>{hint}</p> : null}
     </div>
   );
 }
 
+/* ------------------------------ surfaces ------------------------------ */
+
 export function Card({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cn("rounded-[22px] border border-line bg-surface", className)} {...props} />;
+}
+
+/** Black block, the inspiration's dark sections. */
+export function NightBlock({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cn("rounded-[28px] bg-night text-white", className)} {...props} />;
+}
+
+/** Outlined pill tag. */
+export function Chip({
+  className,
+  tone = "light",
+  ...props
+}: ComponentProps<"span"> & { tone?: Tone }) {
   return (
-    <div className={cn("rounded-lg border border-line bg-surface", className)} {...props} />
+    <span
+      className={cn(
+        "inline-flex h-8 items-center rounded-full border px-3.5 text-sm whitespace-nowrap",
+        tone === "light" ? "border-line text-foreground" : "border-white/70 text-white",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** Section label in brackets: "(products)". */
+export function Paren({ children, className, tone = "light" }: { children: ReactNode; className?: string; tone?: Tone }) {
+  return (
+    <p className={cn("label-paren", tone === "dark" && "!text-night-muted", className)}>
+      ({children})
+    </p>
   );
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-md bg-black/5", className)} />;
+  return <div className={cn("rounded-[22px] bg-black/[0.06]", className)} />;
 }
 
 export function Logo({ className }: { className?: string }) {
-  return (
-    <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
-      <svg viewBox="0 0 24 24" aria-hidden className="size-5 text-accent" fill="currentColor">
-        <path d="M8 3 3 6.5l2 4 2-1V21h10V9.5l2 1 2-4L16 3c-.6 1.7-2.1 2.8-4 2.8S8.6 4.7 8 3Z" />
-      </svg>
-      Threadshot
-    </span>
-  );
+  return <span className={cn("display text-[1.6rem] leading-none", className)}>threadshot</span>;
 }
