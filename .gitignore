@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local data (database + uploaded photos)
+/.data/
+
+# keep the example env file
+!.env.example
+
+# listings written by the threadshot-listing skill (your content)
+/listings/*
+!/listings/STYLE.example.md
