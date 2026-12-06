@@ -17,6 +17,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Link href="/products" className="rounded-full px-3 py-2 hover:bg-black/5">
             products
           </Link>
+          <Link href="/albums" className="rounded-full px-3 py-2 hover:bg-black/5">
+            albums
+          </Link>
         </nav>
         <div className="ml-auto">
           <Suspense fallback={<Skeleton className="h-9 w-48 rounded-full" />}>

@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { cn, Input, Select } from "@/components/ui";
+import { saveUsernameAction } from "../../albums/actions";
 import {
   DEFAULT_EXPORT,
   EXPORT_BACKGROUNDS,
@@ -16,30 +18,36 @@ import {
 const STORAGE_KEY = "threadshot.listing-look";
 
 /**
- * The listing look (background, shadow, shape, size), remembered in this
- * browser so every product downloads the same way and the shop grid matches.
- * Starts from the defaults on the server render, then loads the saved look.
+ * The listing look (frame, background, shadow, shape, size), remembered in
+ * this browser so every product downloads the same way and the shop grid
+ * matches. The username printed on the photos is not part of it: it belongs
+ * to the account (the shop profile) and comes in as `username`.
  */
-export function useListingLook() {
-  const [look, setLook] = useState<ExportOptions>(DEFAULT_EXPORT);
-  // Becomes true once the saved look is read, so uncontrolled fields can pick it up.
-  const [loaded, setLoaded] = useState(false);
+export function useListingLook(username: string) {
+  const [stored, setStored] = useState<ExportOptions>(DEFAULT_EXPORT);
+  const router = useRouter();
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+      const raw = JSON.parse(saved) as { watermark?: unknown };
       // Reading browser storage after hydration; one extra render is fine here.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (saved) setLook(sanitiseExportOptions(JSON.parse(saved)));
+      setStored(sanitiseExportOptions(raw));
+      // Older versions kept the username in this browser: move it to the account once.
+      const legacy = cleanWatermark(raw.watermark);
+      if (legacy && !username) void saveUsernameAction(legacy).then(() => router.refresh());
     } catch {
       // Unreadable or blocked storage: keep the defaults.
     }
-    setLoaded(true);
+    // Runs once on load; `username` and `router` only matter for the one-time move above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const update = useCallback((change: Partial<ExportOptions>) => {
-    setLook((prev) => {
-      const next = { ...prev, ...change };
+    setStored((prev) => {
+      const next = { ...prev, ...change, watermark: "" };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {
@@ -49,7 +57,8 @@ export function useListingLook() {
     });
   }, []);
 
-  return [look, update, loaded] as const;
+  const look: ExportOptions = { ...stored, watermark: username };
+  return [look, update] as const;
 }
 
 /** URL of an image's listing photo. `version` changes whenever the cutout does. */
@@ -67,11 +76,9 @@ export function listingPhotoUrl(
 
 export function ListingLookPanel({
   look,
-  loaded,
   onChange,
 }: {
   look: ExportOptions;
-  loaded: boolean;
   onChange: (change: Partial<ExportOptions>) => void;
 }) {
   const preset = EXPORT_BACKGROUNDS.some((b) => b.hex === look.background);
@@ -154,19 +161,7 @@ export function ListingLookPanel({
       </Group>
 
       <Group label="username">
-        <Input
-          key={loaded ? "loaded" : "default"}
-          aria-label="Username, printed on your photos"
-          defaultValue={look.watermark}
-          maxLength={WATERMARK_MAX}
-          placeholder="@yourshop"
-          spellCheck={false}
-          className="h-9 w-44 rounded-full text-sm"
-          onBlur={(e) => onChange({ watermark: cleanWatermark(e.target.value) })}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") e.currentTarget.blur();
-          }}
-        />
+        <UsernameField username={look.watermark} />
       </Group>
 
       <Group label="size">
@@ -271,5 +266,41 @@ function CustomColour({
         className="absolute inset-0 size-full cursor-pointer opacity-0"
       />
     </label>
+  );
+}
+
+/** The account's username, edited in place: saved to the shop profile when the field is left. */
+function UsernameField({ username }: { username: string }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+
+  function save(value: string) {
+    const next = cleanWatermark(value);
+    if (next === username) return;
+    startTransition(async () => {
+      await saveUsernameAction(next);
+      router.refresh();
+    });
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Input
+        key={username}
+        aria-label="Username, printed on your photos and album websites"
+        title="Saved to your account. Also shown on album websites."
+        defaultValue={username}
+        maxLength={WATERMARK_MAX}
+        placeholder="@yourshop"
+        spellCheck={false}
+        disabled={pending}
+        className="h-9 w-44 rounded-full text-sm"
+        onBlur={(e) => save(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+        }}
+      />
+      {pending ? <span className="text-sm text-muted">saving…</span> : null}
+    </div>
   );
 }

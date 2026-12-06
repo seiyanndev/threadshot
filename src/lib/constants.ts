@@ -46,6 +46,10 @@ export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 export const PRODUCT_CONDITIONS = ["new-with-tags", "new-without-tags", "excellent", "good", "fair"] as const;
 export type ProductCondition = (typeof PRODUCT_CONDITIONS)[number];
 
+/** Whether a product can still be bought. Shared albums mark reserved and sold items. */
+export const PRODUCT_STATUSES = ["available", "reserved", "sold"] as const;
+export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
+
 /** Currencies a price can be set in (ISO 4217). */
 export const CURRENCIES = ["USD", "AUD", "NZD", "CAD", "GBP", "EUR", "SGD", "PHP", "JPY"] as const;
 export type Currency = (typeof CURRENCIES)[number];

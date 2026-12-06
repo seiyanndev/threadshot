@@ -5,6 +5,7 @@ import { IMAGE_ANGLES, type ImageAngle, type ProductCategory } from "@/lib/const
 import type { ImageDTO } from "@/lib/image/dto";
 import { Button, buttonClass, Chip, cn, Paren, Select } from "@/components/ui";
 import { ItemDrawing } from "@/components/drawings";
+import { DownloadButton } from "@/components/download-button";
 import { ZoomImage } from "@/components/zoom-image";
 import { ANGLE_LABELS } from "../labels";
 import { TouchUpEditor } from "./touch-up-editor";
@@ -40,12 +41,15 @@ async function errorMessage(res: Response) {
 export function ProductImages({
   productId,
   productName,
+  username,
   detailsVersion,
   category,
   initialImages,
 }: {
   productId: string;
   productName: string;
+  /** The account's username, printed on listing photos. */
+  username: string;
   /** Changes when the product details (measurements) change, so listing photos (which print them) re-render. */
   detailsVersion: number;
   initialImages: ImageDTO[];
@@ -54,7 +58,7 @@ export function ProductImages({
   const [items, setItems] = useState<Item[]>(() => initialImages.map((i) => fromServer(i)));
   const [editing, setEditing] = useState<ImageDTO | null>(null);
   const [engine, setEngine] = useState<EngineState | null>(null);
-  const [look, setLook, lookLoaded] = useListingLook();
+  const [look, setLook] = useListingLook(username);
 
   const patchItem = useCallback((key: string, change: Partial<Item>) => {
     setItems((prev) => prev.map((it) => (it.key === key ? { ...it, ...change } : it)));
@@ -226,20 +230,18 @@ export function ProductImages({
                 </Chip>
                 {readyCount > 0 ? (
                   <>
-                    <a
+                    <DownloadButton
                       href={`/api/products/${productId}/export?${exportQuery(look)}`}
                       className={buttonClass("primary", "sm")}
-                      title="Every finished photo as a listing JPG, in one zip"
                     >
                       download all
-                    </a>
-                    <a
+                    </DownloadButton>
+                    <DownloadButton
                       href={`/api/products/${productId}/export?${exportQuery(look)}&png=1`}
                       className={buttonClass("ghost", "sm")}
-                      title="The listing JPGs plus the transparent PNG cutouts, in one zip"
                     >
                       + pngs
-                    </a>
+                    </DownloadButton>
                   </>
                 ) : null}
               </div>
@@ -254,7 +256,7 @@ export function ProductImages({
             {engine?.state === "error" ? (
               <p className="mt-6 text-[15px] text-danger">Background removal engine failed: {engine.error}</p>
             ) : null}
-            {readyCount > 0 ? <ListingLookPanel look={look} loaded={lookLoaded} onChange={setLook} /> : null}
+            {readyCount > 0 ? <ListingLookPanel look={look} onChange={setLook} /> : null}
             <ul className="mt-8 grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 xl:grid-cols-3">
               {items.map((item) => (
                 <ImageCard

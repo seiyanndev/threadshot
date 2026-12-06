@@ -1,7 +1,14 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
-import type { Currency, ImageAngle, ProductCategory, ProductCondition, ProductImage } from "@/lib/db/schema";
+import type {
+  Currency,
+  ImageAngle,
+  ProductCategory,
+  ProductCondition,
+  ProductImage,
+  ProductStatus,
+} from "@/lib/db/schema";
 
 /**
  * Data access for products and their images. Every function takes the
@@ -117,6 +124,7 @@ export type ProductInput = {
   currency: Currency | null;
   measurements: string | null;
   notes: string | null;
+  status: ProductStatus;
 };
 
 export async function updateProduct(userId: string, productId: string, input: ProductInput) {

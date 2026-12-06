@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
+import { getSellerProfile } from "@/lib/data/albums";
 import { getProduct, listProductImages } from "@/lib/data/products";
 import { toImageDTO } from "@/lib/image/dto";
 import { Chip, Paren, Skeleton } from "@/components/ui";
@@ -27,7 +28,10 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
   const product = await getProduct(user.id, id);
   if (!product) notFound();
-  const images = (await listProductImages(user.id, id)).map(toImageDTO);
+  const [images, profile] = await Promise.all([
+    listProductImages(user.id, id).then((rows) => rows.map(toImageDTO)),
+    getSellerProfile(user.id),
+  ]);
   const facts = [
     product.brand,
     product.size ? `size ${product.size}` : null,
@@ -53,8 +57,11 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
 
         <Paren className="mt-10">{CATEGORY_LABELS[product.category].toLowerCase()}</Paren>
         <h1 className="display mt-3 max-w-[16ch] text-[clamp(3rem,7.5vw,7rem)]">{product.name}</h1>
-        {facts.length > 0 || product.priceCents !== null ? (
+        {facts.length > 0 || product.priceCents !== null || product.status !== "available" ? (
           <div className="mt-6 flex flex-wrap gap-2">
+            {product.status !== "available" ? (
+              <Chip>{product.status}</Chip>
+            ) : null}
             {product.priceCents !== null && product.currency ? (
               <Chip className="border-foreground bg-foreground text-white">
                 {formatPrice(product.priceCents, product.currency)}
@@ -70,6 +77,7 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
       <ProductImages
         productId={product.id}
         productName={product.name}
+        username={profile?.shopName ?? ""}
         detailsVersion={product.updatedAt.getTime()}
         category={product.category}
         initialImages={images}
@@ -88,6 +96,7 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
           currency: product.currency,
           measurements: product.measurements,
           notes: product.notes,
+          status: product.status,
         }}
       />
     </div>

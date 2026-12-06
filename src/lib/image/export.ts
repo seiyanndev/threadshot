@@ -18,7 +18,7 @@ const DETAIL_SIZE = 0.02;
 
 /** The app's colours: the card surface, ink, and the hairline used on light panels. */
 const SURFACE = { r: 255, g: 255, b: 255 };
-const INK = "#121212";
+export const INK = "#121212";
 const LINE = "#e4e4e2";
 
 // Inter Tight, the app's typeface (SIL Open Font License), as its variable
@@ -27,16 +27,16 @@ const LINE = "#e4e4e2";
 // alternate letterforms ss01 and cv11, and its weights and tracking.
 const FONT = path.resolve(/*turbopackIgnore: true*/ process.cwd(), "src/lib/image/fonts/InterTight-Variable.ttf");
 const FEATURES = "ss01, cv11";
-type TextStyle = { weight: number; tracking: number };
+export type TextStyle = { weight: number; tracking: number };
 /** The app's .display style (the logo, headings): weight 650, tracking -0.055em, lowercase. */
-const DISPLAY: TextStyle = { weight: 650, tracking: -0.055 };
+export const DISPLAY: TextStyle = { weight: 650, tracking: -0.055 };
 /** Body text: medium, tracked in a little, like the app's labels. */
-const BODY: TextStyle = { weight: 500, tracking: -0.01 };
+export const BODY: TextStyle = { weight: 500, tracking: -0.01 };
 
 /** What the photo can print about the product. */
 export type ListingText = { measurements: string | null };
 
-type Box = { x: number; y: number; w: number; h: number };
+export type Box = { x: number; y: number; w: number; h: number };
 
 /**
  * Renders a transparent cutout as a listing photo (JPEG, no metadata):
@@ -55,6 +55,8 @@ export async function renderListingPhoto(
   cutoutPng: Buffer,
   o: ExportOptions,
   text?: ListingText,
+  /** footer: false leaves out the username, measurements and wordmark (the album website prints them itself). */
+  { footer: withFooter = true }: { footer?: boolean } = {},
 ): Promise<Buffer> {
   const W = o.width;
   const H = exportHeight(o);
@@ -70,9 +72,10 @@ export async function renderListingPhoto(
   // Card: white padding around a rounded panel, footer under it. Plain: the whole photo is the panel.
   const pad = card ? Math.round(W * 0.03) : 0;
   const edge = card ? pad + Math.round(W * 0.012) : Math.round(Math.min(W, H) * MARGIN * 0.75);
-  const footer = await footerRow(o.watermark, measurements, ink, W - 2 * edge, W);
-  const footerGap = card ? Math.round(W * 0.028) : Math.round(W * 0.02);
-  const footerTop = H - (card ? pad : edge) - footer.height;
+  const footer = withFooter ? await footerRow(o.watermark, measurements, ink, W - 2 * edge, W) : null;
+  // Without a footer the panel (card) or the item area (plain) runs to the bottom edge.
+  const footerGap = !footer ? 0 : card ? Math.round(W * 0.028) : Math.round(W * 0.02);
+  const footerTop = footer ? H - (card ? pad : edge) - footer.height : card ? H - pad : H;
 
   const layers: OverlayOptions[] = [];
   const panel: Box = card
@@ -90,21 +93,23 @@ export async function renderListingPhoto(
   } else {
     // Plain: the margin comes from the whole photo, with the footer row taking the bottom one.
     const m = Math.round(Math.min(W, H) * MARGIN);
-    const area = { x: 0, y: 0, w: W, h: footerTop - footerGap + m };
+    const area = { x: 0, y: 0, w: W, h: footer ? footerTop - footerGap + m : H };
     layers.push(...(await placeItem(item, area, W, o.shadow === "soft", m)));
   }
 
   // Footer: username over measurements on the left, wordmark on the right, centred on one another.
-  let y = footerTop + Math.round((footer.height - footer.left.height) / 2);
-  for (const line of footer.left.lines) {
-    layers.push({ input: line.data, left: edge, top: y });
-    y += line.height + footer.left.gap;
+  if (footer) {
+    let y = footerTop + Math.round((footer.height - footer.left.height) / 2);
+    for (const line of footer.left.lines) {
+      layers.push({ input: line.data, left: edge, top: y });
+      y += line.height + footer.left.gap;
+    }
+    layers.push({
+      input: footer.logo.data,
+      left: W - edge - footer.logo.width,
+      top: footerTop + Math.round((footer.height - footer.logo.height) / 2),
+    });
   }
-  layers.push({
-    input: footer.logo.data,
-    left: W - edge - footer.logo.width,
-    top: footerTop + Math.round((footer.height - footer.logo.height) / 2),
-  });
 
   return sharp({ create: { width: W, height: H, channels: 4, background: { ...canvas, alpha: 1 } } })
     .composite(layers)
@@ -129,7 +134,7 @@ async function footerRow(username: string, measurements: string, ink: string, ro
 }
 
 /** The cutout cropped to its visible pixels. */
-async function trimToItem(cutoutPng: Buffer) {
+export async function trimToItem(cutoutPng: Buffer) {
   const { data, info } = await sharp(cutoutPng).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const box = alphaBox(data, info.width, info.height);
   if (!box) throw new Error("This cutout is empty");
@@ -144,7 +149,7 @@ async function trimToItem(cutoutPng: Buffer) {
  * share of the area's shorter side; the plain frame passes the photo's),
  * plus its soft shadow.
  */
-async function placeItem(item: Buffer, area: Box, W: number, shadow: boolean, margin?: number) {
+export async function placeItem(item: Buffer, area: Box, W: number, shadow: boolean, margin?: number) {
   const m = margin ?? Math.round(Math.min(area.w, area.h) * MARGIN);
   const fitW = area.w - 2 * m;
   const fitH = area.h - 2 * m;
@@ -185,7 +190,7 @@ async function placeItem(item: Buffer, area: Box, W: number, shadow: boolean, ma
 }
 
 /** A rounded rectangle as an SVG buffer, with an optional hairline border. */
-function roundedRect(w: number, h: number, r: number, fill: string, stroke: string | null, W: number) {
+export function roundedRect(w: number, h: number, r: number, fill: string, stroke: string | null, W: number) {
   const sw = stroke ? Math.max(1, Math.round(W / 720)) : 0;
   const half = sw / 2;
   return Buffer.from(
@@ -197,7 +202,7 @@ function roundedRect(w: number, h: number, r: number, fill: string, stroke: stri
 }
 
 /** One block of text in Inter Tight as a transparent PNG, word-wrapped to `maxWidth`. */
-async function textImage(
+export async function textImage(
   text: string,
   style: TextStyle,
   size: number,

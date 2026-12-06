@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getSessionUser } from "@/lib/auth";
 import * as products from "@/lib/data/products";
 import { writeProductManifest } from "@/lib/data/manifest";
-import { CURRENCIES, PRODUCT_CATEGORIES, PRODUCT_CONDITIONS } from "@/lib/constants";
+import { CURRENCIES, PRODUCT_CATEGORIES, PRODUCT_CONDITIONS, PRODUCT_STATUSES } from "@/lib/constants";
 import { parsePrice } from "@/lib/price";
 import { deletePrefix, productPrefix } from "@/lib/storage";
 
@@ -40,6 +40,7 @@ const ProductDetails = NewProduct.extend({
   currency: z.enum(CURRENCIES),
   measurements: optionalText(300),
   notes: optionalText(1000),
+  status: z.enum(PRODUCT_STATUSES),
 });
 
 export type CreateProductState = { error?: string } | undefined;
@@ -100,6 +101,7 @@ export async function saveProductDetailsAction(
     currency: field("currency"),
     measurements: field("measurements"),
     notes: field("notes"),
+    status: field("status") || "available",
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Check the details and try again" };

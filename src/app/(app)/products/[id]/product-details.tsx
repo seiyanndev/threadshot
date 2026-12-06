@@ -2,7 +2,15 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, Field, Input, Paren, Select, Textarea } from "@/components/ui";
-import { CURRENCIES, PRODUCT_CONDITIONS, type Currency, type ProductCategory, type ProductCondition } from "@/lib/constants";
+import {
+  CURRENCIES,
+  PRODUCT_CONDITIONS,
+  PRODUCT_STATUSES,
+  type Currency,
+  type ProductCategory,
+  type ProductCondition,
+  type ProductStatus,
+} from "@/lib/constants";
 import { priceInput } from "@/lib/price";
 import { saveProductDetailsAction } from "../actions";
 import { CATEGORY_GROUPS, CATEGORY_LABELS, CONDITION_LABELS } from "../labels";
@@ -21,6 +29,7 @@ export type ProductDetailsValues = {
   currency: Currency | null;
   measurements: string | null;
   notes: string | null;
+  status: ProductStatus;
 };
 
 /** Everything buyers ask about. The listing writer reads these from product.json. */
@@ -105,6 +114,15 @@ export function ProductDetails({ product }: { product: ProductDetailsValues }) {
             <Input id="d-size" name="size" maxLength={40} defaultValue={product.size ?? ""} placeholder="W32 L30, fits like a 31" />
           </Field>
 
+          <Field label="Status" htmlFor="d-status" hint="Shared albums mark reserved and sold pieces.">
+            <Select id="d-status" name="status" defaultValue={product.status}>
+              {PRODUCT_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s[0].toUpperCase() + s.slice(1)}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <Field label="Condition" htmlFor="d-condition">
             <Select id="d-condition" name="condition" defaultValue={product.condition ?? ""}>
               <option value="">Not set</option>

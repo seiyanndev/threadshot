@@ -3,11 +3,19 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
 // Relative path so drizzle-kit can resolve it without tsconfig aliases.
-import type { Currency, ImageAngle, ImageStatus, ProductCategory, ProductCondition } from "../constants";
+import type {
+  Currency,
+  ImageAngle,
+  ImageStatus,
+  ProductCategory,
+  ProductCondition,
+  ProductStatus,
+} from "../constants";
 
 export * from "../constants";
 
@@ -97,6 +105,7 @@ export const product = pgTable(
     currency: text("currency").$type<Currency>(),
     measurements: text("measurements"),
     notes: text("notes"),
+    status: text("status").$type<ProductStatus>().notNull().default("available"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
@@ -136,5 +145,53 @@ export const productImage = pgTable(
   ],
 );
 
+/** A group of products shared together: a drop, a batch, a theme. */
+export const album = pgTable(
+  "album",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    description: text("description"),
+    // Where the album's website is published (e.g. https://my-drop.pages.dev), for link previews.
+    siteUrl: text("site_url"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("album_user_id_idx").on(t.userId)],
+);
+
+/** A product's place in an album. A product can be in several albums. */
+export const albumItem = pgTable(
+  "album_item",
+  {
+    albumId: text("album_id")
+      .notNull()
+      .references(() => album.id, { onDelete: "cascade" }),
+    productId: text("product_id")
+      .notNull()
+      .references(() => product.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.albumId, t.productId] }), index("album_item_product_id_idx").on(t.productId)],
+);
+
+/** How buyers reach the seller, printed on shared albums. One per user. */
+export const sellerProfile = pgTable("seller_profile", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  shopName: text("shop_name"),
+  // Facebook username or page name, for an m.me link.
+  messenger: text("messenger"),
+  // Instagram username, for an ig.me link.
+  instagram: text("instagram"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export type Product = typeof product.$inferSelect;
+export type Album = typeof album.$inferSelect;
+export type SellerProfile = typeof sellerProfile.$inferSelect;
 export type ProductImage = typeof productImage.$inferSelect;
