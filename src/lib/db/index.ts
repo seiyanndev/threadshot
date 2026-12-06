@@ -21,7 +21,7 @@ export type Db = ReturnType<typeof createDb>;
 
 // Kept on globalThis so dev hot reloads and separate route bundles share
 // one connection; two PGlite instances on the same folder would corrupt it.
-const globalForDb = globalThis as unknown as { __threadshotDb?: Promise<Db> };
+const globalForDb = globalThis as unknown as { __threadshotDb?: Promise<Db>; __threadshotPg?: PGlite };
 
 export function dataDir() {
   return path.resolve(/*turbopackIgnore: true*/ process.env.DATA_DIR ?? ".data");
@@ -31,6 +31,7 @@ async function init(): Promise<Db> {
   const dir = path.join(dataDir(), "pg");
   await mkdir(dir, { recursive: true });
   const client = new PGlite(dir);
+  globalForDb.__threadshotPg = client;
   const db = createDb(client);
   await migrate(db, { migrationsFolder: path.resolve(/*turbopackIgnore: true*/ "drizzle") });
   return db;
@@ -45,6 +46,12 @@ export function getDb(): Promise<Db> {
     });
   }
   return globalForDb.__threadshotDb;
+}
+
+/** The PGlite instance behind the database, for backups (dumpDataDir). */
+export async function getPglite(): Promise<PGlite> {
+  await getDb();
+  return globalForDb.__threadshotPg!;
 }
 
 export { schema };

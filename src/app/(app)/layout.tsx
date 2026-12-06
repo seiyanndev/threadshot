@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { Logo, NightBlock, Skeleton } from "@/components/ui";
 import { Sparkle } from "@/components/drawings";
 import { SignOutButton } from "./sign-out-button";
+import { BackupNote } from "./backup-note";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -39,6 +40,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           (thrift finds in, clean cutouts out)
           <br />
           (runs on your own computer)
+          <br />
+          <Suspense fallback={null}>
+            <BackupNote />
+          </Suspense>
         </p>
       </NightBlock>
     </div>

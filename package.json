@@ -8,7 +8,9 @@
     "start": "next start -p 3100",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/backup.mjs restore"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

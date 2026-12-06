@@ -21,7 +21,7 @@ export async function authorizeImage(request: Request, imageId: string) {
   return image ? { userId: user.id, image } : { error: "Image not found", status: 404 as const };
 }
 
-function hasLocalToken(request: Request) {
+export function hasLocalToken(request: Request) {
   const expected = process.env.THREADSHOT_LOCAL_TOKEN;
   const given = request.headers.get("x-threadshot-token");
   if (!expected || expected.length < 24 || !given) return false;
