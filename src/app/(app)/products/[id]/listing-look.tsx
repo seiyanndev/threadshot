@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { cn, Select } from "@/components/ui";
+import { cn, Input, Select } from "@/components/ui";
 import {
   DEFAULT_EXPORT,
   EXPORT_BACKGROUNDS,
   EXPORT_WIDTHS,
   exportQuery,
   type ExportOptions,
+  cleanWatermark,
   sanitiseExportOptions,
+  WATERMARK_MAX,
 } from "@/lib/image/export-options";
 
 const STORAGE_KEY = "threadshot.listing-look";
@@ -20,6 +22,8 @@ const STORAGE_KEY = "threadshot.listing-look";
  */
 export function useListingLook() {
   const [look, setLook] = useState<ExportOptions>(DEFAULT_EXPORT);
+  // Becomes true once the saved look is read, so uncontrolled fields can pick it up.
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     try {
@@ -30,6 +34,7 @@ export function useListingLook() {
     } catch {
       // Unreadable or blocked storage: keep the defaults.
     }
+    setLoaded(true);
   }, []);
 
   const update = useCallback((change: Partial<ExportOptions>) => {
@@ -44,7 +49,7 @@ export function useListingLook() {
     });
   }, []);
 
-  return [look, update] as const;
+  return [look, update, loaded] as const;
 }
 
 /** URL of an image's listing photo. `version` changes whenever the cutout does. */
@@ -62,9 +67,11 @@ export function listingPhotoUrl(
 
 export function ListingLookPanel({
   look,
+  loaded,
   onChange,
 }: {
   look: ExportOptions;
+  loaded: boolean;
   onChange: (change: Partial<ExportOptions>) => void;
 }) {
   const preset = EXPORT_BACKGROUNDS.some((b) => b.hex === look.background);
@@ -72,6 +79,18 @@ export function ListingLookPanel({
   return (
     <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4 rounded-[22px] bg-soft px-4 py-4 sm:px-5">
       <p className="w-full text-[15px] font-medium sm:w-auto">listing photos</p>
+
+      <Group label="frame">
+        <Segmented
+          label="Frame"
+          value={look.frame}
+          options={[
+            ["card", "card"],
+            ["plain", "plain"],
+          ]}
+          onChange={(frame) => onChange({ frame })}
+        />
+      </Group>
 
       <Group label="background">
         <div className="flex items-center gap-2" role="radiogroup" aria-label="Background">
@@ -119,6 +138,34 @@ export function ListingLookPanel({
             ["portrait", "portrait 4:5"],
           ]}
           onChange={(shape) => onChange({ shape })}
+        />
+      </Group>
+
+      <Group label="measurements">
+        <Segmented
+          label="Print the measurements"
+          value={look.caption ? "on" : "off"}
+          options={[
+            ["on", "on"],
+            ["off", "off"],
+          ]}
+          onChange={(v) => onChange({ caption: v === "on" })}
+        />
+      </Group>
+
+      <Group label="username">
+        <Input
+          key={loaded ? "loaded" : "default"}
+          aria-label="Username, printed on your photos"
+          defaultValue={look.watermark}
+          maxLength={WATERMARK_MAX}
+          placeholder="@yourshop"
+          spellCheck={false}
+          className="h-9 w-44 rounded-full text-sm"
+          onBlur={(e) => onChange({ watermark: cleanWatermark(e.target.value) })}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+          }}
         />
       </Group>
 

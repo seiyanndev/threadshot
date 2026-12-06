@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { authorizeImage } from "@/lib/api-auth";
+import { getProduct } from "@/lib/data/products";
 import { renderListingPhoto } from "@/lib/image/export";
 import { parseExportOptions } from "@/lib/image/export-options";
 import { getFile } from "@/lib/storage";
 
 /**
  * The image's cutout as a listing photo (JPEG): trimmed, centred on a
- * solid background, optional soft shadow, square or 4:5.
+ * solid background or card, optional soft shadow, square or 4:5, with the
+ * seller's watermark, the measurements and the threadshot wordmark.
  * ?bg=ffffff &shadow=soft|none &shape=square|portrait &w=1600
+ * &frame=card|plain  &caption=1|0  print the measurements   &mark=threadshot/shop  watermark
  * &download=name.jpg  save it instead of viewing
  * &v=...              ignored; the page changes it when the cutout changes
  */
@@ -23,7 +26,12 @@ export async function GET(request: Request, ctx: RouteContext<"/api/images/[id]/
   const params = new URL(request.url).searchParams;
   let jpeg: Buffer;
   try {
-    jpeg = await renderListingPhoto(cutout, parseExportOptions(params));
+    const product = await getProduct(auth.userId, auth.image.productId);
+    jpeg = await renderListingPhoto(
+      cutout,
+      parseExportOptions(params),
+      product ? { measurements: product.measurements } : undefined,
+    );
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Could not render the listing photo" },

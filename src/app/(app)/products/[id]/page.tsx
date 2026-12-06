@@ -70,6 +70,7 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
       <ProductImages
         productId={product.id}
         productName={product.name}
+        detailsVersion={product.updatedAt.getTime()}
         category={product.category}
         initialImages={images}
       />

@@ -40,18 +40,21 @@ async function errorMessage(res: Response) {
 export function ProductImages({
   productId,
   productName,
+  detailsVersion,
   category,
   initialImages,
 }: {
   productId: string;
   productName: string;
+  /** Changes when the product details (measurements) change, so listing photos (which print them) re-render. */
+  detailsVersion: number;
   initialImages: ImageDTO[];
   category: ProductCategory;
 }) {
   const [items, setItems] = useState<Item[]>(() => initialImages.map((i) => fromServer(i)));
   const [editing, setEditing] = useState<ImageDTO | null>(null);
   const [engine, setEngine] = useState<EngineState | null>(null);
-  const [look, setLook] = useListingLook();
+  const [look, setLook, lookLoaded] = useListingLook();
 
   const patchItem = useCallback((key: string, change: Partial<Item>) => {
     setItems((prev) => prev.map((it) => (it.key === key ? { ...it, ...change } : it)));
@@ -251,7 +254,7 @@ export function ProductImages({
             {engine?.state === "error" ? (
               <p className="mt-6 text-[15px] text-danger">Background removal engine failed: {engine.error}</p>
             ) : null}
-            {readyCount > 0 ? <ListingLookPanel look={look} onChange={setLook} /> : null}
+            {readyCount > 0 ? <ListingLookPanel look={look} loaded={lookLoaded} onChange={setLook} /> : null}
             <ul className="mt-8 grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 xl:grid-cols-3">
               {items.map((item) => (
                 <ImageCard
@@ -259,6 +262,7 @@ export function ProductImages({
                   item={item}
                   engine={engine}
                   look={look}
+                  version={detailsVersion}
                   baseName={`${fileSlug(productName)}-${item.image?.angle ?? "photo"}`}
                   onAngle={(a) => changeAngle(item, a)}
                   onProcess={() => item.image && process(item.image)}
@@ -363,6 +367,7 @@ function ImageCard({
   item,
   engine,
   look,
+  version,
   baseName,
   onAngle,
   onProcess,
@@ -372,6 +377,7 @@ function ImageCard({
   item: Item;
   engine: EngineState | null;
   look: ExportOptions;
+  version: number;
   /** File name without extension, e.g. "levis-501-front". */
   baseName: string;
   onAngle: (angle: ImageAngle) => void;
@@ -385,9 +391,9 @@ function ImageCard({
   const busy = item.uploading || processing;
   const hasCutout = Boolean(image?.cutoutUrl) && !busy;
   const showingListing = hasCutout && !showOriginal;
-  // The cutout's file key changes whenever the cutout does, so it versions the listing photo's URL.
+  // The cutout's file key changes whenever the cutout does; with the details version, that versions the URL.
   const listing = (extra?: { width?: number; download?: string }) =>
-    listingPhotoUrl(image!.id, look, image!.cutoutUrl!, extra);
+    listingPhotoUrl(image!.id, look, `${image!.cutoutUrl}~${version}`, extra);
   const src = showingListing ? listing({ width: 1080 }) : (image?.originalUrl ?? item.preview ?? undefined);
 
   return (

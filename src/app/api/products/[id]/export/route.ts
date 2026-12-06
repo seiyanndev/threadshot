@@ -12,6 +12,7 @@ import { createZip } from "@/lib/zip";
  * named <product>-<angle>.jpg in angle order (front, back, side…).
  * Takes the same look options as /api/images/[id]/export:
  * ?bg=ffffff &shadow=soft|none &shape=square|portrait &w=1600
+ * &caption=1|0 &mark=threadshot/shop  footer text, as there
  * &png=1  also add the transparent cutouts, in a "transparent" folder
  */
 export async function GET(request: Request, ctx: RouteContext<"/api/products/[id]/export">) {
@@ -33,6 +34,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/products/[id
   const look = parseExportOptions(params);
   const withPng = params.get("png") === "1";
   const base = fileSlug(product.name);
+  const text = { measurements: product.measurements };
 
   // Two photos with the same angle become front.jpg and front-2.jpg.
   const seen = new Map<string, number>();
@@ -45,7 +47,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/products/[id
     seen.set(img.angle, n);
     const name = `${base}-${img.angle}${n > 1 ? `-${n}` : ""}`;
     try {
-      files.push({ name: `${name}.jpg`, data: await renderListingPhoto(cutout, look) });
+      files.push({ name: `${name}.jpg`, data: await renderListingPhoto(cutout, look, text) });
     } catch {
       continue; // an empty cutout: leave it out rather than fail the whole download
     }
