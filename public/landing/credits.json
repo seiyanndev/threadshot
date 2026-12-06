@@ -1,0 +1,28 @@
+[
+  {
+    "media": "image",
+    "ref": "openverse:e337d2c0-0dc7-4804-ba84-a6bf9c56cd13",
+    "title": "WPWP Campaign hoodie 01",
+    "creator": "T Cells",
+    "creatorUrl": "https://commons.wikimedia.org/wiki/User:T_Cells",
+    "date": null,
+    "license": "CC0",
+    "licenseCode": "cc0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en/",
+    "creditRequired": false,
+    "page": "https://commons.wikimedia.org/w/index.php?curid=102904540",
+    "via": "Wikimedia Commons",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/6/6e/WPWP_Campaign_hoodie_01.jpg",
+    "width": 1440,
+    "height": 2160,
+    "bytes": 674126,
+    "credit": "\"WPWP Campaign hoodie 01\" by T Cells, CC0, via Wikimedia Commons",
+    "notes": [],
+    "saved": "2026-12-06T10:37:44.515Z",
+    "files": [
+      "public/landing/sample-before.jpg",
+      "public/landing/sample-after.jpg"
+    ],
+    "changes": "Resized; the after image is the background removed by Threadshot, on a light grey ground"
+  }
+]

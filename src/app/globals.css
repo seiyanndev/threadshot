@@ -75,3 +75,58 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Landing page entrances (see components/landing/reveal.tsx). */
+[data-reveal] {
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+[data-reveal="1"] { --i: 1; }
+[data-reveal="2"] { --i: 2; }
+[data-reveal="3"] { --i: 3; }
+[data-reveal="4"] { --i: 4; }
+.js-reveal [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-reveal]:not(.is-in) {
+    transform: none;
+  }
+}
+
+/*
+ * Small scenes inside a revealed card ("what comes back out"). The finished
+ * state is the default, so without script everything reads as done; the
+ * "before" state applies only while script runs and the card is not yet in.
+ */
+.scene-move {
+  transition: translate 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.55s;
+}
+.js-reveal [data-reveal]:not(.is-in) .scene-move {
+  translate: var(--from-x, 0) var(--from-y, 0);
+}
+.scene-out {
+  opacity: 0;
+  transition: opacity 0.6s ease 1.2s;
+}
+.js-reveal [data-reveal]:not(.is-in) .scene-out {
+  opacity: 1;
+}
+.scene-in {
+  transition:
+    opacity 0.7s ease calc(0.35s + var(--d, 0) * 0.09s),
+    translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.35s + var(--d, 0) * 0.09s);
+}
+.js-reveal [data-reveal]:not(.is-in) .scene-in {
+  opacity: 0;
+  translate: 0 14px;
+}
+.scene-bar {
+  transition: width 2.4s cubic-bezier(0.3, 0.6, 0.3, 1) 0.5s;
+}
+.js-reveal [data-reveal]:not(.is-in) .scene-bar {
+  width: 0;
+}

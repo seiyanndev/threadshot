@@ -49,3 +49,6 @@ next-env.d.ts
 # listings written by the threadshot-listing skill (your content)
 /listings/*
 !/listings/STYLE.example.md
+
+# design skill working files
+/.taste-skill/
