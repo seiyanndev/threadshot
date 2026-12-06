@@ -1,13 +1,16 @@
+import type { ProductCategory } from "@/lib/constants";
+
 /**
  * Line drawings in the inspiration's style: one weight of black outline on
- * white fill. They show the app's subject: garments on hangers.
+ * white fill. They show the app's subject, thrift items: garments on
+ * hangers, jeans laid flat, a sneaker, a tote.
  */
 
-type DrawingProps = { className?: string; stroke?: string; fill?: string };
+type DrawingProps = { className?: string; stroke?: string; fill?: string; weight?: number };
 
-export function HoodieOnHanger({ className, stroke = "currentColor", fill = "#fff" }: DrawingProps) {
+export function HoodieOnHanger({ className, stroke = "currentColor", fill = "#fff", weight = 1.6 }: DrawingProps) {
   return (
-    <svg viewBox="0 0 200 214" className={className} aria-hidden fill="none" stroke={stroke} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 200 214" className={className} aria-hidden fill="none" stroke={stroke} strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round">
       {/* hook */}
       <path d="M100 40V30c0-7 10-9 10-17 0-7-6-10-11-9-4 1-6 5-5 8" />
       {/* hanger bar */}
@@ -31,9 +34,9 @@ export function HoodieOnHanger({ className, stroke = "currentColor", fill = "#ff
   );
 }
 
-export function JacketOnHanger({ className, stroke = "currentColor", fill = "#fff" }: DrawingProps) {
+export function JacketOnHanger({ className, stroke = "currentColor", fill = "#fff", weight = 1.6 }: DrawingProps) {
   return (
-    <svg viewBox="0 0 200 214" className={className} aria-hidden fill="none" stroke={stroke} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 200 214" className={className} aria-hidden fill="none" stroke={stroke} strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round">
       <path d="M100 40V30c0-7 10-9 10-17 0-7-6-10-11-9-4 1-6 5-5 8" />
       <path d="M100 40 40 66h120L100 40Z" />
       {/* stand-up collar */}
@@ -51,6 +54,71 @@ export function JacketOnHanger({ className, stroke = "currentColor", fill = "#ff
       <path d="M56 196h88" />
     </svg>
   );
+}
+
+/** Jeans, laid flat. */
+export function JeansFlat({ className, stroke = "currentColor", fill = "#fff", weight = 1.6 }: DrawingProps) {
+  return (
+    <svg viewBox="0 0 200 214" className={className} aria-hidden fill="none" stroke={stroke} strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M56 22h88l2 18H54l2-18Z" fill={fill} />
+      <path d="M54 40h92l8 156h-44L100 88l-10 108H46l8-156Z" fill={fill} />
+      {/* belt loops, fly, pockets, hems */}
+      <path d="M70 22v18M100 22v18M130 22v18" />
+      <path d="M100 40v40c-4 4-10 6-16 6" />
+      <path d="M58 52c8 14 22 16 32 10M142 52c-8 14-22 16-32 10" />
+      <path d="M48 184h40M112 184h40" />
+    </svg>
+  );
+}
+
+/** A sneaker, from the side. */
+export function Sneaker({ className, stroke = "currentColor", fill = "#fff", weight = 1.6 }: DrawingProps) {
+  return (
+    <svg viewBox="0 0 200 214" className={className} aria-hidden fill="none" stroke={stroke} strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round">
+      {/* upper */}
+      <path
+        d="M24 138c0-14 6-26 20-30l34-8c12-3 22-12 30-22l10-10c6-5 16-4 20 3l6 14c18 2 34 10 42 24 4 8 4 20-2 29H24Z"
+        fill={fill}
+      />
+      {/* sole */}
+      <path d="M20 138h168c4 0 6 6 2 10l-4 6H30c-8 0-12-8-10-16Z" fill={fill} />
+      {/* collar, laces, toe cap, side panel */}
+      <path d="M118 70c6 10 18 14 26 8" />
+      <path d="M90 92l14 10M82 98l14 10M74 104l12 9" />
+      <path d="M28 124c14-4 30-2 40 8" />
+      <path d="M98 138c6-14 22-24 44-24" />
+    </svg>
+  );
+}
+
+/** A tote bag with two handles. */
+export function ToteBag({ className, stroke = "currentColor", fill = "#fff", weight = 1.6 }: DrawingProps) {
+  return (
+    <svg viewBox="0 0 200 214" className={className} aria-hidden fill="none" stroke={stroke} strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round">
+      {/* handles, behind the bag */}
+      <path d="M70 76V58c0-26 60-26 60 0v18" />
+      <path d="M80 76V60c0-16 40-16 40 0v16" />
+      {/* body */}
+      <path d="M42 76h116l12 118H30L42 76Z" fill={fill} />
+      <path d="M40 94h120" />
+      {/* the handles' stitched ends */}
+      <path d="M66 76v14h18V76M116 76v14h18V76" />
+    </svg>
+  );
+}
+
+const BOTTOMS: ProductCategory[] = ["jeans", "pants", "shorts", "skirt"];
+const SHOES: ProductCategory[] = ["sneakers", "shoes", "boots"];
+const BAGS: ProductCategory[] = ["bag", "backpack"];
+const OUTERWEAR: ProductCategory[] = ["jacket", "windbreaker", "coat", "vest"];
+
+/** The drawing that stands for a product's category. */
+export function ItemDrawing({ category, ...props }: DrawingProps & { category: ProductCategory }) {
+  if (BOTTOMS.includes(category)) return <JeansFlat {...props} />;
+  if (SHOES.includes(category)) return <Sneaker {...props} />;
+  if (BAGS.includes(category)) return <ToteBag {...props} />;
+  if (OUTERWEAR.includes(category)) return <JacketOnHanger {...props} />;
+  return <HoodieOnHanger {...props} />;
 }
 
 /** Four-point outline star, as in the inspiration's closing block. */

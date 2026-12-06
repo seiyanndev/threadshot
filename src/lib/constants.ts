@@ -1,17 +1,49 @@
 // Shared by server and browser code (no database imports here).
 
+/**
+ * Any thrift item. Grouped for the picker in products/labels.ts; the
+ * values are stored as text, so new ones need no migration. Keep old
+ * values (hoodie, zip-hoodie, crewneck...) so existing products stay valid.
+ */
 export const PRODUCT_CATEGORIES = [
+  // tops
+  "t-shirt",
+  "shirt",
+  "polo",
+  "jersey",
   "hoodie",
   "zip-hoodie",
   "sweater",
   "crewneck",
-  "windbreaker",
+  "cardigan",
+  // outerwear
   "jacket",
+  "windbreaker",
+  "coat",
+  "vest",
+  // bottoms
+  "jeans",
+  "pants",
+  "shorts",
+  "skirt",
+  // one-pieces
+  "dress",
+  // shoes
+  "sneakers",
+  "shoes",
+  "boots",
+  // bags
+  "bag",
+  "backpack",
+  // accessories
+  "hat",
+  "accessory",
   "other",
 ] as const;
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 
-export const IMAGE_ANGLES = ["front", "back", "side", "detail"] as const;
+/** Shot types. "tag" (brand, size, care label) and "flaw" matter for resale listings. */
+export const IMAGE_ANGLES = ["front", "back", "side", "top", "sole", "detail", "tag", "flaw"] as const;
 export type ImageAngle = (typeof IMAGE_ANGLES)[number];
 
 /**

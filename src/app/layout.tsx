@@ -9,7 +9,7 @@ const interTight = Inter_Tight({
 
 export const metadata: Metadata = {
   title: { default: "Threadshot", template: "%s · Threadshot" },
-  description: "Turn raw hoodie, sweater and windbreaker photos into ready-to-post mockups.",
+  description: "Turn photos of thrift finds (clothes, shoes, bags) into clean, square product cutouts.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,6 +1,6 @@
 # Threadshot
 
-Turns raw photos of hoodies, sweaters and windbreakers into clean product cutouts, and later into ready-to-post mockups.
+Turns photos of thrift finds (tops, jackets, jeans, shorts, dresses, shoes, bags and accessories) into clean, square product cutouts for resale listings, and later into ready-to-post mockups.
 
 ## Run it
 

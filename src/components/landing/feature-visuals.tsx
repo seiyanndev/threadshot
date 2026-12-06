@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/components/ui";
+import { JeansFlat, Sneaker, ToteBag } from "@/components/drawings";
 
 /**
  * The pictures for "what comes back out": small, faithful pieces of
@@ -140,18 +141,27 @@ export function HangerVisual() {
 }
 
 /* 2. square and centred: a product grid that lines up by itself */
-const GRID: Kind[] = ["hoodie", "jacket", "sweater", "jacket", "sweater", "hoodie"];
+type GridItem = Kind | "jeans" | "sneaker" | "bag";
+const GRID: GridItem[] = ["hoodie", "jeans", "sneaker", "jacket", "bag", "sweater"];
+
+function GridDrawing({ item }: { item: GridItem }) {
+  const props = { className: "h-full max-w-full", weight: 2.4 };
+  if (item === "jeans") return <JeansFlat {...props} />;
+  if (item === "sneaker") return <Sneaker {...props} />;
+  if (item === "bag") return <ToteBag {...props} />;
+  return <Garment kind={item} className={props.className} />;
+}
 
 export function GridVisual() {
   return (
     <div className="grid w-full max-w-[400px] grid-cols-3 gap-2 sm:gap-2.5">
-      {GRID.map((kind, i) => (
+      {GRID.map((item, i) => (
         <div
           key={i}
           className="scene-in relative flex aspect-square items-center justify-center rounded-[12px] bg-soft p-[16%] text-foreground"
           style={{ "--d": i } as CSSProperties}
         >
-          <Garment kind={kind} className="h-full max-w-full" />
+          <GridDrawing item={item} />
           {i === 0 && (
             <svg
               viewBox="0 0 100 100"

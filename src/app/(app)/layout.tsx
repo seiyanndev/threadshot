@@ -33,7 +33,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <p className="display text-[clamp(3.5rem,11vw,9.5rem)]">threadshot</p>
         </div>
         <p className="text-[15px] text-night-muted sm:text-right">
-          (hanging shots in, clean cutouts out)
+          (thrift finds in, clean cutouts out)
           <br />
           (runs on your own computer)
         </p>

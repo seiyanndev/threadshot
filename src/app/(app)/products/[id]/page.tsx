@@ -52,7 +52,12 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
         ) : null}
       </section>
 
-      <ProductImages productId={product.id} productName={product.name} initialImages={images} />
+      <ProductImages
+        productId={product.id}
+        productName={product.name}
+        category={product.category}
+        initialImages={images}
+      />
     </div>
   );
 }

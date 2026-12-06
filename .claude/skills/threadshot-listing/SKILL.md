@@ -1,6 +1,6 @@
 ---
 name: threadshot-listing
-description: Write ready-to-post listings for Threadshot products from their photos - Instagram caption and hashtags, marketplace title and description, online-store copy, alt text, and a photo check. Use when the user asks for a listing, caption, post, description, hashtags or alt text for a product (hoodie, sweater, windbreaker, jacket...) in Threadshot, or names a product and says "write it up", "list it" or similar.
+description: Write ready-to-post listings for Threadshot products from their photos - Instagram caption and hashtags, marketplace title and description, online-store copy, alt text, and a photo check. Use when the user asks for a listing, caption, post, description, hashtags or alt text for a product (any thrift item: tee, hoodie, jacket, jeans, dress, sneakers, bag...) in Threadshot, or names a product and says "write it up", "list it" or similar.
 ---
 
 # Threadshot listing writer
@@ -26,7 +26,9 @@ If `listings/STYLE.md` exists, read it and follow it: shop name, currency, platf
 Read up to 6 images with the Read tool. Prefer each folder's newest `cutout-*.png`; use `original.jpg` when there's no cutout, or to read a size/care tag the cutout cropped tightly. Work out which photo is the front, back and details.
 
 Note only what you can actually see:
-- garment type, cut and fit (cropped, oversized, boxy), closure (full zip, half zip, pullover), hood, collar, pockets, cuffs and hem
+- garment type, cut and fit (cropped, oversized, boxy, straight, wide-leg), closure (full zip, half zip, pullover, button fly), hood, collar, pockets, cuffs and hem
+- for shoes: style, material, sole and wear on the sole; for bags: material, straps or handles, closure, lining and corners
+- tag details when a tag shot exists (brand, size, material, country), and any flaw shown in a flaw shot, stated plainly
 - colours and colour-blocking, stripes, piping, prints, embroidery, logos
 - brand, size, material: **only if a logo or tag is clearly legible**
 - condition you can see: fading, pilling, stains, marks, cracked prints. On a pre-owned item, say so plainly rather than hiding it.

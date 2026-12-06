@@ -1,6 +1,6 @@
 import type React from "react";
 import { Chip, Logo, NightBlock, Paren } from "@/components/ui";
-import { HoodieOnHanger, JacketOnHanger } from "@/components/drawings";
+import { JacketOnHanger, Sneaker } from "@/components/drawings";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,18 +14,18 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <NightBlock className="flex flex-col gap-10 overflow-hidden p-6 sm:p-10 lg:p-14">
         <Paren tone="dark">what it does</Paren>
         <h2 className="display max-w-[11ch] text-[clamp(2.75rem,6vw,6rem)]">
-          hanging shots in, clean cutouts out
+          thrift finds in, clean cutouts out
         </h2>
         <div className="flex flex-wrap gap-2">
-          {["hoodies", "sweaters", "windbreakers", "jackets"].map((t) => (
+          {["tees", "hoodies", "jackets", "jeans", "sneakers", "bags"].map((t) => (
             <Chip key={t} tone="dark">
               {t}
             </Chip>
           ))}
         </div>
         <div className="mt-auto flex items-end justify-center gap-2 sm:justify-start">
-          <HoodieOnHanger className="w-40 text-white sm:w-52 xl:w-72" fill="var(--night)" />
-          <JacketOnHanger className="w-36 -translate-y-3 text-white sm:w-48 xl:w-64" fill="var(--night)" />
+          <JacketOnHanger className="w-40 text-white sm:w-52 xl:w-72" fill="var(--night)" />
+          <Sneaker className="w-36 text-white sm:w-48 xl:w-64" fill="var(--night)" />
         </div>
       </NightBlock>
     </main>

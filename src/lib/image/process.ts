@@ -10,7 +10,7 @@ export const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 /** Long edge of stored originals. Enough for 1080×1350 / 1080×1920 exports with room to zoom. */
 const ORIGINAL_MAX_EDGE = 2400;
 
-/** Empty space left around the garment after auto-crop, as a fraction of the square side. */
+/** Empty space left around the item after auto-crop, as a fraction of the square side. */
 const CUTOUT_PADDING = 0.06;
 
 /** Alpha value (0–255) below which a pixel counts as background when finding the crop box. */
@@ -40,7 +40,7 @@ export async function normaliseOriginal(input: Buffer) {
  * Takes the full-size transparent PNG from background removal (or from the
  * touch-up brush), optionally cleans up its mask, and produces:
  * - matte:  the full-size PNG, aligned with the original (kept for editing)
- * - cutout: cropped to the garment and centred on a square transparent
+ * - cutout: cropped to the item and centred on a square transparent
  *           canvas with even padding, so every product lines up the same
  *           way in mockups.
  */
@@ -71,7 +71,7 @@ export async function finishCutout(input: Buffer, options: { refine: boolean }) 
   }
 
   if (maxX < 0) {
-    throw new Error("No garment found after background removal. Try a photo with more contrast against the wall.");
+    throw new Error("No item found after background removal. Try a photo with more contrast against the background.");
   }
 
   const raw = { raw: { width, height, channels } } as const;

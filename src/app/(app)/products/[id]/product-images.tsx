@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
-import { IMAGE_ANGLES, type ImageAngle } from "@/lib/constants";
+import { IMAGE_ANGLES, type ImageAngle, type ProductCategory } from "@/lib/constants";
 import type { ImageDTO } from "@/lib/image/dto";
 import { Button, buttonClass, Chip, cn, Paren, Select } from "@/components/ui";
-import { HoodieOnHanger } from "@/components/drawings";
+import { ItemDrawing } from "@/components/drawings";
 import { ZoomImage } from "@/components/zoom-image";
 import { ANGLE_LABELS } from "../labels";
 import { TouchUpEditor } from "./touch-up-editor";
@@ -42,11 +42,13 @@ function slug(text: string) {
 export function ProductImages({
   productId,
   productName,
+  category,
   initialImages,
 }: {
   productId: string;
   productName: string;
   initialImages: ImageDTO[];
+  category: ProductCategory;
 }) {
   const [items, setItems] = useState<Item[]>(() => initialImages.map((i) => fromServer(i)));
   const [editing, setEditing] = useState<ImageDTO | null>(null);
@@ -206,7 +208,7 @@ export function ProductImages({
 
   return (
     <>
-      <DropZone onFiles={upload} />
+      <DropZone onFiles={upload} category={category} />
 
       <section className="rounded-[28px] bg-surface p-5 sm:p-10">
         {items.length > 0 ? (
@@ -266,7 +268,13 @@ export function ProductImages({
 
 /* ------------------------------------------------------------------ */
 
-function DropZone({ onFiles }: { onFiles: (files: File[]) => void }) {
+function DropZone({
+  onFiles,
+  category,
+}: {
+  onFiles: (files: File[]) => void;
+  category: ProductCategory;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
 
@@ -292,7 +300,7 @@ function DropZone({ onFiles }: { onFiles: (files: File[]) => void }) {
       <div>
         <Paren tone="dark">upload</Paren>
         <h2 className="display mt-3 max-w-[12ch] text-[clamp(2.75rem,6vw,5.5rem)]">
-          {over ? "let go to upload" : "drop your hanging shots here"}
+          {over ? "let go to upload" : "drop your photos here"}
         </h2>
         <div className="mt-8 flex flex-wrap gap-2">
           {["jpg", "png", "webp", "up to 25 mb each", "several at once"].map((t) => (
@@ -303,7 +311,7 @@ function DropZone({ onFiles }: { onFiles: (files: File[]) => void }) {
         </div>
       </div>
       <div className="flex flex-row items-center gap-6 md:flex-col md:items-end">
-        <HoodieOnHanger className="hidden w-44 text-white md:block" fill="var(--night)" />
+        <ItemDrawing category={category} className="hidden w-44 text-white md:block" fill="var(--night)" />
         <Button variant="inverse" onClick={() => input.current?.click()}>
           choose photos
         </Button>
@@ -486,24 +494,28 @@ function BusyOverlay({
 
 const TIPS: Array<{ q: string; a: string }> = [
   {
-    q: "what should be behind the garment?",
-    a: "A plain wall or door in a colour that contrasts with the garment. A dark hoodie on a light wall cuts out cleanest.",
+    q: "what should be behind it?",
+    a: "A plain wall, door, floor or sheet in a colour that contrasts with the item. Dark jeans on a light floor, white sneakers on a dark one.",
+  },
+  {
+    q: "how should I set it up?",
+    a: "Hang tops, jackets and dresses on a slim hanger. Lay jeans, shorts and skirts flat and shoot from above. Stand shoes and bags on a plain floor or table.",
   },
   {
     q: "what light works best?",
-    a: "Soft, even light, like daylight from a window. Avoid harsh shadows on the wall behind it.",
+    a: "Soft, even light, like daylight from a window. Avoid harsh shadows on the background.",
   },
   {
     q: "how should I frame the shot?",
-    a: "Straight on, at chest height, with the whole garment and the hanger in frame.",
+    a: "Straight on, with the whole item in frame and a little space around it.",
   },
   {
     q: "which shots should I take?",
-    a: "A front, a back, and a close-up of the print, logo or zip.",
+    a: "A front and a back (for shoes, the side, top and sole), then close-ups of the tag and of any flaw, so buyers know what they are getting.",
   },
   {
     q: "does the hanger matter?",
-    a: "The hanger is kept in the cutout. A slim, plain one looks best; the hook it hangs from is removed.",
+    a: "If you shoot on a hanger, it is kept in the cutout and the hook it hangs from is removed. A slim, plain one looks best.",
   },
 ];
 

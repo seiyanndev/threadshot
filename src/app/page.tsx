@@ -14,9 +14,9 @@ import {
 import { RevealOnScroll } from "@/components/landing/reveal";
 
 export const metadata: Metadata = {
-  title: { absolute: "Threadshot: clean cutouts from your hanging shots" },
+  title: { absolute: "Threadshot: clean product cutouts for thrift resellers" },
   description:
-    "Turn photos of hoodies, sweaters and jackets hanging on a wall into clean, square product cutouts. Free, open source, runs on your own computer.",
+    "Turn photos of your thrift finds (tees, jeans, jackets, sneakers, bags) into clean, square product cutouts for every listing. Free, open source, runs on your own computer.",
 };
 
 const REPO = "https://github.com/seiyanndev/threadshot";
@@ -117,14 +117,14 @@ function Hero() {
 
       <div className="flex flex-1 flex-col px-5 pt-[8svh] pb-6 sm:px-8 sm:pb-8">
         <h1 className="display mt-auto text-[10.5vw] sm:text-[clamp(3.5rem,10vw,11.5rem)]">
-          <span className="block whitespace-nowrap">hanging shots in,</span>
+          <span className="block whitespace-nowrap">thrift finds in,</span>
           <span className="block whitespace-nowrap">clean cutouts out</span>
         </h1>
 
         <div className="mt-8 flex flex-col gap-6 sm:mt-10 lg:flex-row lg:items-end lg:justify-between">
           <p className="max-w-[44ch] text-[18px] leading-relaxed text-white/85">
-            Threadshot turns photos of hoodies, sweaters and jackets hanging on
-            a wall into clean, square product cutouts, and keeps the hanger.
+            Threadshot turns photos of your thrift finds, from tees and jeans to
+            sneakers and bags, into clean, square cutouts for every listing.
           </p>
           <div className="flex flex-wrap gap-3">
             <Action
@@ -193,9 +193,9 @@ function Showcase() {
 
 const STEPS: Array<{ verb: string; dark: boolean; text: string }> = [
   {
-    verb: "hang",
+    verb: "place",
     dark: true,
-    text: "Hang it against a plain wall or door, on a slim hanger. The front first, then the back.",
+    text: "Hang tops on a slim hanger, lay jeans flat, stand shoes and bags on the floor. Any plain background works.",
   },
   {
     verb: "shoot",
@@ -205,12 +205,12 @@ const STEPS: Array<{ verb: string; dark: boolean; text: string }> = [
   {
     verb: "inspect",
     dark: true,
-    text: "About a minute later the wall is gone. Hover over a cutout to zoom in on the print, the seams and the edges.",
+    text: "About a minute later the background is gone. Hover over a cutout to zoom in on the print, the seams and the edges.",
   },
   {
     verb: "post",
     dark: false,
-    text: "Download a square, centred cutout for your shop, a marketplace or Instagram.",
+    text: "Download a square, centred cutout for Depop, Vinted, eBay, Poshmark, your own shop or Instagram.",
   },
 ];
 
@@ -240,7 +240,7 @@ function HowItWorks() {
           </h3>
           <p
             className={cn(
-              "absolute bottom-6 left-5 max-w-sm text-[18px] leading-snug sm:bottom-8 sm:left-8",
+              "absolute right-5 bottom-6 left-5 max-w-sm text-[18px] leading-snug sm:right-8 sm:bottom-8 sm:left-8",
               step.dark ? "text-night-muted" : "text-foreground",
             )}
           >
@@ -265,13 +265,13 @@ const FEATURES: Array<{
 }> = [
   {
     title: "the hanger stays",
-    text: "Threadshot keeps the hanger and removes the hook it hangs from, so the garment still reads as hung, not floating.",
+    text: "Shoot a top on a hanger and Threadshot keeps the hanger but removes the hook it hangs from. Flat lays, shoes and bags come out just as clean.",
     Visual: HangerVisual,
     span: "lg:col-span-7",
   },
   {
     title: "square and centred",
-    text: "Every cutout is cropped to the garment and centred on a square with an even margin, so a product grid lines up on its own.",
+    text: "Every cutout is cropped to the item and centred on a square with an even margin, so a tee, a pair of jeans and a sneaker line up in one shop grid.",
     Visual: GridVisual,
     span: "lg:col-span-5",
     light: true,
@@ -309,7 +309,7 @@ function Features() {
             data-reveal="1"
           >
             Every photo you drop in comes back with these four things,
-            whatever the wall behind it looked like.
+            whatever the background behind it was.
           </p>
         </div>
         <ul className="mt-12 grid gap-3 sm:gap-4 lg:mt-20 lg:grid-cols-12">
@@ -352,8 +352,12 @@ function Features() {
 
 const FAQ: Array<[string, string]> = [
   [
+    "what can I shoot?",
+    "Anything you resell: tees, shirts, hoodies, jackets, jeans, shorts, dresses, sneakers, boots, bags and hats. Hang it, lay it flat or stand it up; a plain background is all it needs.",
+  ],
+  [
     "what do I need to start?",
-    "A computer with about 8 GB of memory, Node.js, and photos of your garments hanging against a plain wall. Download the code, run a few setup commands and open it in your browser.",
+    "A computer with about 8 GB of memory, Node.js, and photos of your items against a plain background. Download the code, run a few setup commands and open it in your browser.",
   ],
   [
     "does it cost anything?",
@@ -369,7 +373,7 @@ const FAQ: Array<[string, string]> = [
   ],
   [
     "what if a cutout misses something?",
-    "Fix it with the touch-up brush. If a garment is the same colour as the wall behind it, reshoot it against one that contrasts.",
+    "Fix it with the touch-up brush. If an item is the same colour as the background behind it, reshoot it against one that contrasts.",
   ],
   [
     "where do my photos go?",
@@ -417,7 +421,7 @@ function Close() {
   return (
     <NightBlock className="flex flex-col lg:min-h-[80svh] justify-between gap-16 px-5 py-14 sm:px-10 sm:py-16">
       <h2 className="display text-[clamp(3.75rem,9vw,9.5rem)]" data-reveal>
-        your rail,
+        your haul,
         <br />
         ready to post
       </h2>
@@ -447,7 +451,7 @@ function Footer() {
         <div className="flex flex-col gap-1">
           <Logo />
           <p className="mt-2 text-muted">
-            Clean cutouts from hanging shots. Free and open source.
+            Clean product cutouts for thrift resellers. Free and open source.
           </p>
         </div>
         <a

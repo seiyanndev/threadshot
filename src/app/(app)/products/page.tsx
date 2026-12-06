@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { listProducts } from "@/lib/data/products";
 import { fileUrl } from "@/lib/image/dto";
 import { cn, NightBlock, Paren, Skeleton } from "@/components/ui";
-import { HoodieOnHanger } from "@/components/drawings";
+import { HoodieOnHanger, ItemDrawing } from "@/components/drawings";
 import { ZoomImage } from "@/components/zoom-image";
 import { CATEGORY_LABELS } from "./labels";
 import { NewProductForm } from "./new-product-form";
@@ -45,8 +45,8 @@ async function ProductGrid() {
         <div>
           <h2 className="display text-4xl">nothing here yet</h2>
           <p className="mt-4 max-w-md text-[15px] leading-relaxed">
-            Add your first piece with the form, then drop in its hanging shots. Front, back and a
-            close-up of the print or logo work best.
+            Add your first piece with the form, then drop in its photos. A front, a back, the tag
+            and any flaws work best.
           </p>
         </div>
       </div>
@@ -70,7 +70,8 @@ async function ProductGrid() {
                 <ZoomImage src={fileUrl(p.thumbnailKey)} alt="" className="p-4" />
               ) : (
                 <div className="flex size-full flex-col items-center justify-center gap-3 text-[15px] text-muted">
-                  <HoodieOnHanger
+                  <ItemDrawing
+                    category={p.category}
                     className="w-24 text-muted transition-transform duration-500 ease-out group-hover:scale-110"
                     fill="var(--soft)"
                   />
