@@ -8,6 +8,8 @@ import { ItemDrawing } from "@/components/drawings";
 import { ZoomImage } from "@/components/zoom-image";
 import { ANGLE_LABELS } from "../labels";
 import { TouchUpEditor } from "./touch-up-editor";
+import { ListingLookPanel, listingPhotoUrl, useListingLook } from "./listing-look";
+import type { ExportOptions } from "@/lib/image/export-options";
 
 const ACCEPT = "image/jpeg,image/png,image/webp";
 const POLL_MS = 2000;
@@ -53,6 +55,7 @@ export function ProductImages({
   const [items, setItems] = useState<Item[]>(() => initialImages.map((i) => fromServer(i)));
   const [editing, setEditing] = useState<ImageDTO | null>(null);
   const [engine, setEngine] = useState<EngineState | null>(null);
+  const [look, setLook] = useListingLook();
 
   const patchItem = useCallback((key: string, change: Partial<Item>) => {
     setItems((prev) => prev.map((it) => (it.key === key ? { ...it, ...change } : it)));
@@ -232,13 +235,15 @@ export function ProductImages({
             {engine?.state === "error" ? (
               <p className="mt-6 text-[15px] text-danger">Background removal engine failed: {engine.error}</p>
             ) : null}
+            {readyCount > 0 ? <ListingLookPanel look={look} onChange={setLook} /> : null}
             <ul className="mt-8 grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 xl:grid-cols-3">
               {items.map((item) => (
                 <ImageCard
                   key={item.key}
                   item={item}
                   engine={engine}
-                  downloadName={`${slug(productName)}-${item.image?.angle ?? "photo"}.png`}
+                  look={look}
+                  baseName={`${slug(productName)}-${item.image?.angle ?? "photo"}`}
                   onAngle={(a) => changeAngle(item, a)}
                   onProcess={() => item.image && process(item.image)}
                   onTouchUp={() => item.image && setEditing(item.image)}
@@ -341,7 +346,8 @@ const STATUS_LABELS: Record<ImageDTO["status"], string> = {
 function ImageCard({
   item,
   engine,
-  downloadName,
+  look,
+  baseName,
   onAngle,
   onProcess,
   onTouchUp,
@@ -349,7 +355,9 @@ function ImageCard({
 }: {
   item: Item;
   engine: EngineState | null;
-  downloadName: string;
+  look: ExportOptions;
+  /** File name without extension, e.g. "levis-501-front". */
+  baseName: string;
   onAngle: (angle: ImageAngle) => void;
   onProcess: () => void;
   onTouchUp: () => void;
@@ -360,17 +368,27 @@ function ImageCard({
   const processing = image?.status === "processing";
   const busy = item.uploading || processing;
   const hasCutout = Boolean(image?.cutoutUrl) && !busy;
-  const showingCutout = hasCutout && !showOriginal;
-  const src = showingCutout ? image!.cutoutUrl! : (image?.originalUrl ?? item.preview ?? undefined);
+  const showingListing = hasCutout && !showOriginal;
+  // The cutout's file key changes whenever the cutout does, so it versions the listing photo's URL.
+  const listing = (extra?: { width?: number; download?: string }) =>
+    listingPhotoUrl(image!.id, look, image!.cutoutUrl!, extra);
+  const src = showingListing ? listing({ width: 1080 }) : (image?.originalUrl ?? item.preview ?? undefined);
 
   return (
     <li className="flex flex-col rounded-[22px] border border-line bg-surface p-2">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-soft">
+      <div
+        className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-soft transition-colors"
+        style={showingListing ? { backgroundColor: `#${look.background}` } : undefined}
+      >
         {src && !busy ? (
           <ZoomImage
+            key={src}
             src={src}
-            alt={image ? `${ANGLE_LABELS[image.angle]} photo` : "Photo"}
-            className={cn(showingCutout && "p-4")}
+            alt={
+              image
+                ? `${ANGLE_LABELS[image.angle]} ${showingListing ? "listing photo" : "photo"}`
+                : "Photo"
+            }
           />
         ) : src ? (
           // eslint-disable-next-line @next/next/no-img-element -- private, auth-checked file route
@@ -381,7 +399,7 @@ function ImageCard({
 
         {hasCutout ? (
           <div className="absolute top-2 left-2 flex rounded-full bg-surface p-1 text-sm" role="radiogroup" aria-label="Show">
-            {(["cutout", "original"] as const).map((v) => {
+            {(["listing", "original"] as const).map((v) => {
               const active = (v === "original") === showOriginal;
               return (
                 <button
@@ -434,9 +452,22 @@ function ImageCard({
 
         <div className="mt-auto flex flex-wrap items-center gap-1.5">
           {hasCutout ? (
-            <a href={`${image!.cutoutUrl}?download=${encodeURIComponent(downloadName)}`} className={buttonClass("primary", "sm")}>
-              download
-            </a>
+            <>
+              <a
+                href={listing({ download: `${baseName}.jpg` })}
+                className={buttonClass("primary", "sm")}
+                title={`Listing photo, ${look.width} px JPG`}
+              >
+                download
+              </a>
+              <a
+                href={`${image!.cutoutUrl}?download=${encodeURIComponent(`${baseName}.png`)}`}
+                className={buttonClass("ghost", "sm")}
+                title="Transparent cutout, PNG"
+              >
+                png
+              </a>
+            </>
           ) : null}
           {hasCutout && image?.matteUrl ? (
             <Button variant="secondary" size="sm" onClick={onTouchUp}>
