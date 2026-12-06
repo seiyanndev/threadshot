@@ -15,6 +15,13 @@
       "when": 1796479049727,
       "tag": "0001_matte",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796561958791,
+      "tag": "0002_item_details",
+      "breakpoints": true
     }
   ]
 }

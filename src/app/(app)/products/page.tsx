@@ -7,6 +7,7 @@ import { fileUrl } from "@/lib/image/dto";
 import { cn, NightBlock, Paren, Skeleton } from "@/components/ui";
 import { HoodieOnHanger, ItemDrawing } from "@/components/drawings";
 import { ZoomImage } from "@/components/zoom-image";
+import { formatPrice } from "@/lib/price";
 import { CATEGORY_LABELS } from "./labels";
 import { NewProductForm } from "./new-product-form";
 
@@ -82,9 +83,13 @@ async function ProductGrid() {
             <div className="flex flex-1 items-end justify-between gap-4 px-2 pt-4 pb-2">
               <div className="min-w-0">
                 <p className="display pb-1 text-[1.75rem]">{p.name}</p>
+                {p.priceCents !== null && p.currency ? (
+                  <p className="mt-1 text-[15px] font-medium">{formatPrice(p.priceCents, p.currency)}</p>
+                ) : null}
                 <p className="mt-2 text-[15px] text-muted transition-colors group-hover:text-night-muted group-focus-visible:text-night-muted">
                   {CATEGORY_LABELS[p.category].toLowerCase()}
                   {p.color ? `, ${p.color.toLowerCase()}` : ""}
+                  {p.size ? `, size ${p.size}` : ""}
                   <br />
                   {readyLabel(p.readyCount, p.imageCount)}
                 </p>

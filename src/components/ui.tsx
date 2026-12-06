@@ -92,6 +92,15 @@ export function Input({ className, tone = "light", ...props }: ComponentProps<"i
   return <input className={cn(fieldClass(tone), className)} {...props} />;
 }
 
+export function Textarea({ className, tone = "light", ...props }: ComponentProps<"textarea"> & { tone?: Tone }) {
+  return (
+    <textarea
+      className={cn(fieldClass(tone).replace("h-12", "min-h-24"), "resize-y py-3 leading-relaxed", className)}
+      {...props}
+    />
+  );
+}
+
 export function Select({
   className,
   tone = "light",

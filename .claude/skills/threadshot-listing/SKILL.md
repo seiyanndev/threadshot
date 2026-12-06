@@ -10,7 +10,7 @@ Turn a Threadshot product's photos into listing copy the user can paste straight
 ## 1. Find the product
 
 Products live under `.data/files/users/<user>/products/<productId>/`. Each holds:
-- `product.json`: `name`, `category`, `color` (may be missing on older products)
+- `product.json`: `name`, `category`, `color`, and the seller's item details: `brand`, `size`, `condition` (`new-with-tags`, `new-without-tags`, `excellent`, `good`, `fair`), `price` (a decimal string like `"45.50"`) with `currency` (ISO code), `measurements` and `notes` (flaws and anything else a buyer should know). Any of these can be null or missing (older products, or the seller left it blank).
 - one folder per photo, each with `original.jpg` and, once processed, `cutout-<n>.png` (cropped transparent cutout; use the newest if there are several)
 
 Find the right one:
@@ -35,7 +35,10 @@ Note only what you can actually see:
 
 ## 4. Honesty rules
 
-- Never invent brand, size, material, measurements, era ("90s", "vintage") or price. Unreadable or not shown → leave a `[check: ...]` placeholder.
+- **The seller's details win.** Anything set in `product.json` (brand, size, condition, price, measurements, notes) is a fact: use it as given, mark it (from details) in "Facts I used", and don't replace it with a guess from the photos. If a photo clearly contradicts it (the tag reads M, the details say L), keep the seller's value and raise the mismatch under "Before you post".
+- Mention every flaw in `notes` in each listing, plainly.
+
+- Never invent brand, size, material, measurements, era ("90s", "vintage") or price. Not in the details and not readable in the photos → leave a `[check: ...]` placeholder.
 - Branded items: describe what's visible ("Adidas logo on chest, 3-stripe sleeves"). Don't claim "authentic", "original" or "official" unless the user confirmed it; resale platforms penalise unverified authenticity claims.
 - Don't call a flaw-free item "brand new" when it's pre-owned.
 - Hashtags must describe the item. No unrelated trending tags.
@@ -48,12 +51,12 @@ Save to `listings/<product-name-slug>.md` (create `listings/` if needed), using 
 # <Product name>
 
 **Facts I used** (from the photos; fix anything wrong, then ask me to rewrite)
-- Type / colour / brand / size / material / condition, each marked (seen) or [check]
+- Type / colour / brand / size / material / condition / price, each marked (from details), (seen) or [check]
 
 ## Instagram
 <hook line: what it is plus its best feature>
 <2-4 short lines: fit, details, condition, size>
-<call to action from STYLE.md, else "DM to buy · [price]">
+<call to action from STYLE.md, else "DM to buy · <price from details, else [price]>">
 
 <15-20 hashtags in one block: brand, item type, style, colour, and local/resale tags from STYLE.md>
 
@@ -62,9 +65,9 @@ Save to `listings/<product-name-slug>.md` (create `listings/` if needed), using 
 **Description:**
 <2-3 sentence summary>
 - Size: ...
-- Measurements: pit to pit [check] cm · length [check] cm
+- Measurements: <from details, else pit to pit [check] cm · length [check] cm>
 - Condition: ...
-- Price: [price] · Shipping: [shipping]
+- Price: <from details, formatted in its currency, else [price]> · Shipping: [shipping]
 
 ## Online store (Shopify etc.)
 **SEO title:** <max 60 characters>

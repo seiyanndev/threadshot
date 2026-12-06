@@ -42,6 +42,14 @@ export const PRODUCT_CATEGORIES = [
 ] as const;
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 
+/** Resale condition grades, in the words Depop, Vinted, Poshmark and eBay use. */
+export const PRODUCT_CONDITIONS = ["new-with-tags", "new-without-tags", "excellent", "good", "fair"] as const;
+export type ProductCondition = (typeof PRODUCT_CONDITIONS)[number];
+
+/** Currencies a price can be set in (ISO 4217). */
+export const CURRENCIES = ["USD", "AUD", "NZD", "CAD", "GBP", "EUR", "SGD", "PHP", "JPY"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+
 /** Shot types. "tag" (brand, size, care label) and "flaw" matter for resale listings. */
 export const IMAGE_ANGLES = ["front", "back", "side", "top", "sole", "detail", "tag", "flaw"] as const;
 export type ImageAngle = (typeof IMAGE_ANGLES)[number];

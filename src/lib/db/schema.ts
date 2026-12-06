@@ -7,7 +7,7 @@ import {
   timestamp,
 } from "drizzle-orm/pg-core";
 // Relative path so drizzle-kit can resolve it without tsconfig aliases.
-import type { ImageAngle, ImageStatus, ProductCategory } from "../constants";
+import type { Currency, ImageAngle, ImageStatus, ProductCategory, ProductCondition } from "../constants";
 
 export * from "../constants";
 
@@ -88,6 +88,15 @@ export const product = pgTable(
     name: text("name").notNull(),
     category: text("category").$type<ProductCategory>().notNull(),
     color: text("color"),
+    // Item details for listings. All optional; a seller fills in what they know.
+    brand: text("brand"),
+    size: text("size"),
+    condition: text("condition").$type<ProductCondition>(),
+    // In the currency's minor unit ×100 (cents), whatever the currency, so 45.50 is 4550.
+    priceCents: integer("price_cents"),
+    currency: text("currency").$type<Currency>(),
+    measurements: text("measurements"),
+    notes: text("notes"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },

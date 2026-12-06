@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
-import type { ImageAngle, ProductCategory, ProductImage } from "@/lib/db/schema";
+import type { Currency, ImageAngle, ProductCategory, ProductCondition, ProductImage } from "@/lib/db/schema";
 
 /**
  * Data access for products and their images. Every function takes the
@@ -16,6 +16,9 @@ export type ProductSummary = {
   name: string;
   category: ProductCategory;
   color: string | null;
+  size: string | null;
+  priceCents: number | null;
+  currency: Currency | null;
   createdAt: Date;
   imageCount: number;
   readyCount: number;
@@ -63,6 +66,9 @@ export async function listProducts(userId: string): Promise<ProductSummary[]> {
       name: p.name,
       category: p.category,
       color: p.color,
+      size: p.size,
+      priceCents: p.priceCents,
+      currency: p.currency,
       createdAt: p.createdAt,
       imageCount: own.length,
       readyCount: own.filter((i) => i.status === "ready").length,
@@ -97,6 +103,30 @@ export async function createProduct(
   const id = crypto.randomUUID();
   await db.insert(product).values({ id, userId, ...input });
   return id;
+}
+
+/** Everything a seller can edit about a product. */
+export type ProductInput = {
+  name: string;
+  category: ProductCategory;
+  color: string | null;
+  brand: string | null;
+  size: string | null;
+  condition: ProductCondition | null;
+  priceCents: number | null;
+  currency: Currency | null;
+  measurements: string | null;
+  notes: string | null;
+};
+
+export async function updateProduct(userId: string, productId: string, input: ProductInput) {
+  const db = await getDb();
+  const [row] = await db
+    .update(product)
+    .set({ ...input, updatedAt: new Date() })
+    .where(and(eq(product.id, productId), eq(product.userId, userId)))
+    .returning();
+  return row ?? null;
 }
 
 export async function deleteProduct(userId: string, productId: string) {

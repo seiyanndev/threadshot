@@ -1,4 +1,4 @@
-import type { ImageAngle, ProductCategory } from "@/lib/constants";
+import type { ImageAngle, ProductCategory, ProductCondition } from "@/lib/constants";
 
 export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   "t-shirt": "T-shirt",
@@ -52,4 +52,12 @@ export const ANGLE_LABELS: Record<ImageAngle, string> = {
   detail: "Detail",
   tag: "Tag",
   flaw: "Flaw",
+};
+
+export const CONDITION_LABELS: Record<ProductCondition, string> = {
+  "new-with-tags": "New with tags",
+  "new-without-tags": "New without tags",
+  excellent: "Excellent, barely worn",
+  good: "Good, light wear",
+  fair: "Fair, visible wear or flaws",
 };

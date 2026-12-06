@@ -6,8 +6,10 @@ import { requireUser } from "@/lib/auth";
 import { getProduct, listProductImages } from "@/lib/data/products";
 import { toImageDTO } from "@/lib/image/dto";
 import { Chip, Paren, Skeleton } from "@/components/ui";
-import { CATEGORY_LABELS } from "../labels";
+import { formatPrice } from "@/lib/price";
+import { CATEGORY_LABELS, CONDITION_LABELS } from "../labels";
 import { DeleteProductButton } from "./delete-product-button";
+import { ProductDetails } from "./product-details";
 import { ProductImages } from "./product-images";
 
 export const metadata: Metadata = { title: "Product" };
@@ -26,6 +28,12 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
   const product = await getProduct(user.id, id);
   if (!product) notFound();
   const images = (await listProductImages(user.id, id)).map(toImageDTO);
+  const facts = [
+    product.brand,
+    product.size ? `size ${product.size}` : null,
+    product.condition ? CONDITION_LABELS[product.condition].split(",")[0] : null,
+    product.color,
+  ].filter((v): v is string => Boolean(v));
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
@@ -45,9 +53,16 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
 
         <Paren className="mt-10">{CATEGORY_LABELS[product.category].toLowerCase()}</Paren>
         <h1 className="display mt-3 max-w-[16ch] text-[clamp(3rem,7.5vw,7rem)]">{product.name}</h1>
-        {product.color ? (
+        {facts.length > 0 || product.priceCents !== null ? (
           <div className="mt-6 flex flex-wrap gap-2">
-            <Chip>{product.color.toLowerCase()}</Chip>
+            {product.priceCents !== null && product.currency ? (
+              <Chip className="border-foreground bg-foreground text-white">
+                {formatPrice(product.priceCents, product.currency)}
+              </Chip>
+            ) : null}
+            {facts.map((f) => (
+              <Chip key={f}>{f.toLowerCase()}</Chip>
+            ))}
           </div>
         ) : null}
       </section>
@@ -57,6 +72,22 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
         productName={product.name}
         category={product.category}
         initialImages={images}
+      />
+
+      <ProductDetails
+        product={{
+          id: product.id,
+          name: product.name,
+          category: product.category,
+          color: product.color,
+          brand: product.brand,
+          size: product.size,
+          condition: product.condition,
+          priceCents: product.priceCents,
+          currency: product.currency,
+          measurements: product.measurements,
+          notes: product.notes,
+        }}
       />
     </div>
   );
