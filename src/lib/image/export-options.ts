@@ -77,3 +77,8 @@ export function sanitiseExportOptions(value: unknown): ExportOptions {
       : DEFAULT_EXPORT.width,
   };
 }
+
+/** Lower-case, dash-separated text for file names ("Levi's 501" → "levi-s-501"). */
+export function fileSlug(text: string) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "product";
+}

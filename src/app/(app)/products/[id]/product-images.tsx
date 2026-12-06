@@ -9,7 +9,7 @@ import { ZoomImage } from "@/components/zoom-image";
 import { ANGLE_LABELS } from "../labels";
 import { TouchUpEditor } from "./touch-up-editor";
 import { ListingLookPanel, listingPhotoUrl, useListingLook } from "./listing-look";
-import type { ExportOptions } from "@/lib/image/export-options";
+import { exportQuery, fileSlug, type ExportOptions } from "@/lib/image/export-options";
 
 const ACCEPT = "image/jpeg,image/png,image/webp";
 const POLL_MS = 2000;
@@ -35,10 +35,6 @@ function fromServer(image: ImageDTO, queuePosition: number | null = null): Item 
 async function errorMessage(res: Response) {
   const body = (await res.json().catch(() => null)) as { error?: string } | null;
   return body?.error ?? `Request failed (${res.status})`;
-}
-
-function slug(text: string) {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "product";
 }
 
 export function ProductImages({
@@ -221,9 +217,29 @@ export function ProductImages({
                 <Paren>photos</Paren>
                 <h2 className="display mt-3 text-5xl sm:text-6xl">the cutouts</h2>
               </div>
-              <Chip>
-                {readyCount} of {items.length} ready
-              </Chip>
+              <div className="flex flex-wrap items-center gap-2">
+                <Chip>
+                  {readyCount} of {items.length} ready
+                </Chip>
+                {readyCount > 0 ? (
+                  <>
+                    <a
+                      href={`/api/products/${productId}/export?${exportQuery(look)}`}
+                      className={buttonClass("primary", "sm")}
+                      title="Every finished photo as a listing JPG, in one zip"
+                    >
+                      download all
+                    </a>
+                    <a
+                      href={`/api/products/${productId}/export?${exportQuery(look)}&png=1`}
+                      className={buttonClass("ghost", "sm")}
+                      title="The listing JPGs plus the transparent PNG cutouts, in one zip"
+                    >
+                      + pngs
+                    </a>
+                  </>
+                ) : null}
+              </div>
             </div>
             {firstRun ? (
               <p className="mt-6 max-w-2xl text-[15px] leading-relaxed">
@@ -243,7 +259,7 @@ export function ProductImages({
                   item={item}
                   engine={engine}
                   look={look}
-                  baseName={`${slug(productName)}-${item.image?.angle ?? "photo"}`}
+                  baseName={`${fileSlug(productName)}-${item.image?.angle ?? "photo"}`}
                   onAngle={(a) => changeAngle(item, a)}
                   onProcess={() => item.image && process(item.image)}
                   onTouchUp={() => item.image && setEditing(item.image)}
